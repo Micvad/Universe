@@ -1,7 +1,7 @@
 {
 	"name": "@biliverse/adblock",
 	"version": "0.7.5",
-	"organizationName": "🪐 Biliverse",
+	"organizationName": "MyUniverse",
 	"displayName": "📺 BiliBili: 🛡️ ADBlock",
 	"description": "哔哩哔哩：去广告\n自定义去除APP内界面元素",
 	"homepage": "https://biliverse.github.io/guide/ad-block",

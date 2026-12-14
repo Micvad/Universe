@@ -8,7 +8,10 @@ for (const file of await readdir("dist")) {
 	if (file.endsWith(".js") || file.endsWith(".json")) continue;
 	const path = "dist/" + file;
 	const original = await readFile(path, "utf8");
+	const prefix = base.includes("/refs/heads/test/") ? "t: " : "";
+	const label = file.endsWith(".yaml") ? prefix + pkg.organizationName + " · " : prefix;
 	const output = original
+		.replace(/^(#!name = |name: ["'])(?:t: )?(?:MyUniverse · )?/, "$1" + label)
 		.replaceAll(upstream + "releases/download/v" + pkg.version + "/", base + "dist/")
 		.replaceAll(upstream + "raw/main/", base)
 		.replaceAll(`https://raw.githubusercontent.com/Biliverse/${project}/v${pkg.version}/`, base);
