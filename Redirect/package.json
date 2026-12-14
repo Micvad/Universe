@@ -1,7 +1,7 @@
 {
 	"name": "@biliverse/redirect",
 	"version": "0.2.25",
-	"organizationName": "🪐 Biliverse",
+	"organizationName": "MyUniverse",
 	"displayName": "📺 BiliBili: 🔀 Redirect",
 	"description": "哔哩哔哩：重定向\n中国站CDN自定义",
 	"homepage": "https://biliverse.github.io/guide/redirect",
