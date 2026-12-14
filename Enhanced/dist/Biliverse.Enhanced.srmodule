@@ -1,9 +1,9 @@
-#!name = 🪐 Biliverse: ⚙️ Enhanced
+#!name = t: 🪐 Biliverse: ⚙️ Enhanced
 #!desc = 哔哩哔哩：增强模式\n中国站功能增强及UI自定义
 #!openUrl = http://boxjs.com/#/app/Biliverse.Enhanced
 #!author = VirgilClyne[https://github.com/VirgilClyne]
 #!homepage = https://biliverse.github.io/guide/enhanced
-#!icon = https://raw.githubusercontent.com/Micvad/Universe/main/Enhanced/src/assets/icon_rounded.png
+#!icon = https://raw.githubusercontent.com/Micvad/Universe/dev/Enhanced/src/assets/icon_rounded.png
 #!category = 🪐 Biliverse
 #!date = 2026-12-15 00:27:03
 #!version = 0.6.4
@@ -16,14 +16,14 @@
 
 [Script]
 PreferencePanes.API = type=http-request, pattern=^https:\/\/(?:biliverse\.github\.io|app\.bilibili\.com)\/api\/(?:get|set|delete)(?:\?.*)?$, requires-body=1, max-size=65536, script-path=https://github.com/NSNanoCat/PreferencePanes/releases/latest/download/api.js
-📺 Biliverse.Enhanced.Config = type=http-request, pattern=^https:\/\/(?:biliverse\.github\.io|app\.bilibili\.com)\/api\/Enhanced(?:\?.*)?$, script-path=https://raw.githubusercontent.com/Micvad/Universe/main/Enhanced/dist/config.bundle.js
-Biliverse.Enhanced.xlive.index.feed = type=http-response, pattern=^https?:\/\/api\.live\.bilibili\.com\/xlive\/app-interface\/v2\/index\/feed(?:\?|$), requires-body=1, script-path=https://raw.githubusercontent.com/Micvad/Universe/main/Enhanced/dist/response.bundle.js, argument=
-Biliverse.Enhanced.x.resource.show.tab.v2 = type=http-response, pattern=^https?:\/\/app\.bili(bili\.com|api\.net)\/x\/resource\/show\/tab\/v2\?, requires-body=1, script-path=https://raw.githubusercontent.com/Micvad/Universe/main/Enhanced/dist/response.bundle.js, argument=
-Biliverse.Enhanced.show.v1.Mixture.RegionShortcut.request.grpc = type=http-request, pattern=^https?:\/\/(grpc|app)\.bili(bili\.com|api\.net)\/bilibili\.app\.show\.v1\.Mixture\/RegionShortcut$, requires-body=1, binary-body-mode=1, script-path=https://raw.githubusercontent.com/Micvad/Universe/main/Enhanced/dist/request.bundle.js, argument=
-Biliverse.Enhanced.show.v1.Mixture.RegionList.response.grpc = type=http-response, pattern=^https?:\/\/(grpc|app)\.bili(bili\.com|api\.net)\/bilibili\.app\.show\.v1\.Mixture\/RegionList$, requires-body=1, binary-body-mode=1, script-path=https://raw.githubusercontent.com/Micvad/Universe/main/Enhanced/dist/response.bundle.js, argument=
-Biliverse.Enhanced.x.v2.account.mine = type=http-response, pattern=^https?:\/\/app\.bili(bili\.com|api\.net)\/x\/v2\/account\/mine(\/ipad)?\?, requires-body=1, script-path=https://raw.githubusercontent.com/Micvad/Universe/main/Enhanced/dist/response.bundle.js, argument=
-Biliverse.Enhanced.x.v2.region.index = type=http-response, pattern=^https?:\/\/app\.bili(bili\.com|api\.net)\/x\/v2\/region\/index\?, requires-body=1, script-path=https://raw.githubusercontent.com/Micvad/Universe/main/Enhanced/dist/response.bundle.js, argument=
-Biliverse.Enhanced.x.v2.channel.region.list = type=http-response, pattern=^https?:\/\/app\.bili(bili\.com|api\.net)\/x\/v2\/channel\/region\/list\?, requires-body=1, script-path=https://raw.githubusercontent.com/Micvad/Universe/main/Enhanced/dist/response.bundle.js, argument=
+📺 Biliverse.Enhanced.Config = type=http-request, pattern=^https:\/\/(?:biliverse\.github\.io|app\.bilibili\.com)\/api\/Enhanced(?:\?.*)?$, script-path=https://raw.githubusercontent.com/Micvad/Universe/dev/Enhanced/dist/config.bundle.js
+Biliverse.Enhanced.xlive.index.feed = type=http-response, pattern=^https?:\/\/api\.live\.bilibili\.com\/xlive\/app-interface\/v2\/index\/feed(?:\?|$), requires-body=1, script-path=https://raw.githubusercontent.com/Micvad/Universe/dev/Enhanced/dist/response.bundle.js, argument=
+Biliverse.Enhanced.x.resource.show.tab.v2 = type=http-response, pattern=^https?:\/\/app\.bili(bili\.com|api\.net)\/x\/resource\/show\/tab\/v2\?, requires-body=1, script-path=https://raw.githubusercontent.com/Micvad/Universe/dev/Enhanced/dist/response.bundle.js, argument=
+Biliverse.Enhanced.show.v1.Mixture.RegionShortcut.request.grpc = type=http-request, pattern=^https?:\/\/(grpc|app)\.bili(bili\.com|api\.net)\/bilibili\.app\.show\.v1\.Mixture\/RegionShortcut$, requires-body=1, binary-body-mode=1, script-path=https://raw.githubusercontent.com/Micvad/Universe/dev/Enhanced/dist/request.bundle.js, argument=
+Biliverse.Enhanced.show.v1.Mixture.RegionList.response.grpc = type=http-response, pattern=^https?:\/\/(grpc|app)\.bili(bili\.com|api\.net)\/bilibili\.app\.show\.v1\.Mixture\/RegionList$, requires-body=1, binary-body-mode=1, script-path=https://raw.githubusercontent.com/Micvad/Universe/dev/Enhanced/dist/response.bundle.js, argument=
+Biliverse.Enhanced.x.v2.account.mine = type=http-response, pattern=^https?:\/\/app\.bili(bili\.com|api\.net)\/x\/v2\/account\/mine(\/ipad)?\?, requires-body=1, script-path=https://raw.githubusercontent.com/Micvad/Universe/dev/Enhanced/dist/response.bundle.js, argument=
+Biliverse.Enhanced.x.v2.region.index = type=http-response, pattern=^https?:\/\/app\.bili(bili\.com|api\.net)\/x\/v2\/region\/index\?, requires-body=1, script-path=https://raw.githubusercontent.com/Micvad/Universe/dev/Enhanced/dist/response.bundle.js, argument=
+Biliverse.Enhanced.x.v2.channel.region.list = type=http-response, pattern=^https?:\/\/app\.bili(bili\.com|api\.net)\/x\/v2\/channel\/region\/list\?, requires-body=1, script-path=https://raw.githubusercontent.com/Micvad/Universe/dev/Enhanced/dist/response.bundle.js, argument=
 
 [MITM]
 hostname = %APPEND% biliverse.github.io, app.bilibili.com, app.biliapi.net, grpc.biliapi.net, api.live.bilibili.com

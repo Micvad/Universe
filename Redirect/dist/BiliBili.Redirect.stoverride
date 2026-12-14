@@ -1,4 +1,4 @@
-name: "📺 BiliBili: 🔀 Redirect"
+name: "t: 📺 BiliBili: 🔀 Redirect"
 desc: |-
   哔哩哔哩：重定向
   中国站CDN自定义
@@ -6,7 +6,7 @@ openUrl: "http://boxjs.com/#/app/BiliBili.Redirect"
 author: |-
   VirgilClyne[https://github.com/VirgilClyne]
 homepage: "https://biliverse.github.io/guide/redirect"
-icon: "https://raw.githubusercontent.com/Micvad/Universe/main/Redirect/src/assets/icon_rounded.png"
+icon: "https://raw.githubusercontent.com/Micvad/Universe/dev/Redirect/src/assets/icon_rounded.png"
 category: "🪐 Biliverse"
 date: "2026-12-15 00:08:32"
 version: "0.2.25"
@@ -78,8 +78,8 @@ http:
       argument:
 script-providers:
   PreferencePanes.Config.Redirect:
-    url: https://raw.githubusercontent.com/Micvad/Universe/main/Redirect/dist/config.bundle.js
+    url: https://raw.githubusercontent.com/Micvad/Universe/dev/Redirect/dist/config.bundle.js
     interval: 86400
   "📺 BiliBili.Redirect.request":
-    url: https://raw.githubusercontent.com/Micvad/Universe/main/Redirect/dist/request.bundle.js
+    url: https://raw.githubusercontent.com/Micvad/Universe/dev/Redirect/dist/request.bundle.js
     interval: 86400
