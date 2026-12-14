@@ -14,7 +14,7 @@ for (const file of await readdir("dist")) {
 	const path = "dist/" + file;
 	const original = await readFile(path, "utf8");
 	const output = original
-		.replace(/^(#!name = |name: ["'])(?:t: )?/, "$1" + prefix)
+		.replace(/^(#!name = |name: ["'])(?:t: )?(?:MyUniverse · )?/, "$1" + (file.endsWith(".yaml") ? prefix + pkg.organizationName + " · " : prefix))
 		.replaceAll(root + "main/" + project + "/", base)
 		.replaceAll(root + "dev/" + project + "/", base)
 		.replaceAll(upstream + "releases/download/v" + pkg.version + "/", base + "dist/")
