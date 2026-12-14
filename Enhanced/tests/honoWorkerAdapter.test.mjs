@@ -78,12 +78,14 @@ test("returns a fully local Tab response during request processing", async () =>
 	assert.equal(body.config.tab_simplify, false);
 	assert.deepEqual(
 		body.data.tab.map(item => item.id),
-		[2036, 2037, 780, 545, 151],
+		[2036, 2037, 780, 545],
 	);
 	assert.deepEqual(
 		body.data.bottom.map(item => item.id),
-		["home", "dynamic", "ogv", "mall", "mine"],
+		["home", "dynamic", "mine"],
 	);
+	assert.deepEqual(body.data.tab.map(item => item.name), ["直播", "推荐", "热门", "追番"]);
+	assert.deepEqual(body.data.tab.filter(item => item.default_selected).map(item => item.id), [2037]);
 	assert.ok(body.data.tab.every(item => typeof item.id === "number"));
 });
 

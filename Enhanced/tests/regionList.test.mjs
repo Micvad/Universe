@@ -93,7 +93,7 @@ test("RegionList response keeps online entries and applies the configured sectio
 	assert.ok(icons.some(icon => icon.uniqueId === "1028" && icon.title === "我的NFT"));
 	assert.deepEqual(
 		result.shortcut.icons.map(icon => icon.uniqueId),
-		["2036", "2037", "780", "545", "151"],
+		["2036", "2037", "780", "545"],
 	);
 });
 
@@ -103,7 +103,7 @@ test("empty RegionList shortcut uses the Enhanced default tabs", async () => {
 	const shortcutIds = result.shortcut.icons.map(icon => icon.uniqueId);
 
 	assert.equal(result.shortcut.title, "自定义标签页");
-	assert.deepEqual(shortcutIds, ["2036", "2037", "780", "545", "151"]);
+	assert.deepEqual(shortcutIds, ["2036", "2037", "780", "545"]);
 	assert.deepEqual(Storage.getItem("@Biliverse.Enhanced.Settings", {}), {});
 });
 

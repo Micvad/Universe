@@ -35,7 +35,7 @@ const homeTabOptions = [
 	{ key: "2036", label: "直播" },
 	{ key: "2037", label: "推荐" },
 	{ key: "780", label: "热门" },
-	{ key: "545", label: "番剧" },
+	{ key: "545", label: "追番" },
 	{ key: "774", label: "动画（港澳台）" },
 	{ key: "151", label: "影视" },
 	{ key: "801", label: "韩综（港澳台）" },
@@ -53,7 +53,7 @@ export const homeSwitch: ArgumentItem = {
 const homeTab: ArgumentItem = {
 	key: "Home.Tab",
 	name: "[首页] 标签页",
-	defaultValue: ["2036", "2037", "780", "545", "151"],
+	defaultValue: ["2036", "2037", "780", "545"],
 	type: "array",
 	boxJsType: "checkboxes",
 	description: "这里只列出常用选项；分区页提供接近60个快捷访问选项，无法在模块参数中完整列出。请前往 BiliBili App 分区页，使用原生“快捷访问”功能自定义首页标签页。",
@@ -113,7 +113,7 @@ export const homeTopMore: ArgumentItem = {
 export const bottom: ArgumentItem = {
 	key: "Bottom",
 	name: "[底部] 导航栏按钮",
-	defaultValue: ["home", "dynamic", "ogv", "mall", "mine"],
+	defaultValue: ["home", "dynamic", "mine"],
 	type: "array",
 	boxJsType: "checkboxes",
 	description: "请选择启用的底部导航栏按钮，最多6个。",

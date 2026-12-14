@@ -19,13 +19,13 @@ export interface Settings {
          * - `'2036'` - 直播
          * - `'2037'` - 推荐
          * - `'780'` - 热门
-         * - `'545'` - 番剧
+         * - `'545'` - 追番
          * - `'774'` - 动画（港澳台）
          * - `'151'` - 影视
          * - `'801'` - 韩综（港澳台）
          * - `'2280'` - 校园
          *
-         * @defaultValue ["2036","2037","780","545","151"]
+         * @defaultValue ["2036","2037","780","545"]
          */
         Tab?: ('2036' | '2037' | '780' | '545' | '774' | '151' | '801' | '2280')[];
     /**
@@ -39,7 +39,7 @@ export interface Settings {
          * - `'2036'` - 直播
          * - `'2037'` - 推荐
          * - `'780'` - 热门
-         * - `'545'` - 番剧
+         * - `'545'` - 追番
          * - `'774'` - 动画（港澳台）
          * - `'151'` - 影视
          * - `'801'` - 韩综（港澳台）
@@ -108,7 +108,7 @@ export interface Settings {
      * - `'messages'` - 消息
      * - `'mine'` - 我的
      *
-     * @defaultValue ["home","dynamic","ogv","mall","mine"]
+     * @defaultValue ["home","dynamic","mine"]
      */
     Bottom?: ('home' | 'dynamic' | 'publish' | 'ogv' | 'mall' | 'messages' | 'mine')[];
     Live?: {

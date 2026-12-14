@@ -6,9 +6,9 @@ openUrl: "http://boxjs.com/#/app/Biliverse.Enhanced"
 author: |-
   VirgilClyne[https://github.com/VirgilClyne]
 homepage: "https://biliverse.github.io/guide/enhanced"
-icon: "https://raw.githubusercontent.com/Micvad/Universe/refs/heads/test/live-banner/Enhanced/src/assets/icon_rounded.png"
+icon: "https://raw.githubusercontent.com/Micvad/Universe/main/Enhanced/src/assets/icon_rounded.png"
 category: "🪐 Biliverse"
-date: "2026-12-15 00:19:46"
+date: "2026-12-15 00:27:03"
 version: "0.6.4"
 
 http:
@@ -69,11 +69,11 @@ script-providers:
     url: https://github.com/NSNanoCat/PreferencePanes/releases/latest/download/api.js
     interval: 86400
   📺 Biliverse.Enhanced.Config:
-    url: https://raw.githubusercontent.com/Micvad/Universe/refs/heads/test/live-banner/Enhanced/dist/config.bundle.js
+    url: https://raw.githubusercontent.com/Micvad/Universe/main/Enhanced/dist/config.bundle.js
     interval: 86400
   📺 Biliverse.Enhanced.request:
-    url: https://raw.githubusercontent.com/Micvad/Universe/refs/heads/test/live-banner/Enhanced/dist/request.bundle.js
+    url: https://raw.githubusercontent.com/Micvad/Universe/main/Enhanced/dist/request.bundle.js
     interval: 86400
   📺 Biliverse.Enhanced.response:
-    url: https://raw.githubusercontent.com/Micvad/Universe/refs/heads/test/live-banner/Enhanced/dist/response.bundle.js
+    url: https://raw.githubusercontent.com/Micvad/Universe/main/Enhanced/dist/response.bundle.js
     interval: 86400

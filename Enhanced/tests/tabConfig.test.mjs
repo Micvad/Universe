@@ -146,7 +146,7 @@ test("BoxJS exposes current Home.Tab IDs", () => {
 	const settings = JSON.parse(readFileSync(new URL("../template/Biliverse.Enhanced.BoxJS.json", import.meta.url), "utf8"));
 	const tab = settings.find(setting => setting.id === "@Biliverse.Enhanced.Settings.Home.Tab");
 	assert.equal(tab.type, "checkboxes");
-	assert.deepEqual(tab.val, ["2036", "2037", "780", "545", "151"]);
+	assert.deepEqual(tab.val, ["2036", "2037", "780", "545"]);
 	assert.deepEqual(
 		tab.items.map(({ key }) => key),
 		["2036", "2037", "780", "545", "774", "151", "801", "2280"],
