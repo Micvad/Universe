@@ -1,17 +1,22 @@
+import { execFileSync } from "node:child_process";
+import { existsSync } from "node:fs";
 import { access, readFile, readdir, writeFile } from "node:fs/promises";
 import pkg from "./package.json" with { type: "json" };
 
 const project = "ADBlock";
-const base = `https://raw.githubusercontent.com/Micvad/Universe/refs/heads/test/feed-large-video/${project}/`;
+const testing = existsSync("../.git") && execFileSync("git", ["branch", "--show-current"], { encoding: "utf8" }).trim() === "dev";
+const prefix = testing ? "t: " : "";
+const root = "https://raw.githubusercontent.com/Micvad/Universe/";
+const base = root + (testing ? "dev/" : "main/") + project + "/";
 const upstream = `https://github.com/Biliverse/${project}/`;
 for (const file of await readdir("dist")) {
 	if (file.endsWith(".js") || file.endsWith(".json")) continue;
 	const path = "dist/" + file;
 	const original = await readFile(path, "utf8");
-	const prefix = base.includes("/refs/heads/test/") ? "t: " : "";
-	const label = file.endsWith(".yaml") ? prefix + pkg.organizationName + " · " : prefix;
 	const output = original
-		.replace(/^(#!name = |name: ["'])(?:t: )?(?:MyUniverse · )?/, "$1" + label)
+		.replace(/^(#!name = |name: ["'])(?:t: )?(?:MyUniverse · )?/, "$1" + (file.endsWith(".yaml") ? prefix + pkg.organizationName + " · " : prefix))
+		.replaceAll(root + "main/" + project + "/", base)
+		.replaceAll(root + "dev/" + project + "/", base)
 		.replaceAll(upstream + "releases/download/v" + pkg.version + "/", base + "dist/")
 		.replaceAll(upstream + "raw/main/", base)
 		.replaceAll(`https://raw.githubusercontent.com/Biliverse/${project}/v${pkg.version}/`, base);

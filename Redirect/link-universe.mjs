@@ -1,14 +1,22 @@
+import { execFileSync } from "node:child_process";
+import { existsSync } from "node:fs";
 import { access, readFile, readdir, writeFile } from "node:fs/promises";
 import pkg from "./package.json" with { type: "json" };
 
 const project = "Redirect";
-const base = `https://raw.githubusercontent.com/Micvad/Universe/main/${project}/`;
+const testing = existsSync("../.git") && execFileSync("git", ["branch", "--show-current"], { encoding: "utf8" }).trim() === "dev";
+const prefix = testing ? "t: " : "";
+const root = "https://raw.githubusercontent.com/Micvad/Universe/";
+const base = root + (testing ? "dev/" : "main/") + project + "/";
 const upstream = `https://github.com/Biliverse/${project}/`;
 for (const file of await readdir("dist")) {
 	if (file.endsWith(".js") || file.endsWith(".json")) continue;
 	const path = "dist/" + file;
 	const original = await readFile(path, "utf8");
 	const output = original
+		.replace(/^(#!name = |name: ["'])(?:t: )?/, "$1" + prefix)
+		.replaceAll(root + "main/" + project + "/", base)
+		.replaceAll(root + "dev/" + project + "/", base)
 		.replaceAll(upstream + "releases/download/v" + pkg.version + "/", base + "dist/")
 		.replaceAll(upstream + "raw/main/", base)
 		.replaceAll(`https://raw.githubusercontent.com/Biliverse/${project}/v${pkg.version}/`, base);

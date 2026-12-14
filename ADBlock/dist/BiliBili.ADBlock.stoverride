@@ -1,4 +1,4 @@
-name: "t: 📺 BiliBili: 🛡️ ADBlock"
+name: "📺 BiliBili: 🛡️ ADBlock"
 desc: |-
   哔哩哔哩：去广告
   自定义去除APP内界面元素
@@ -10,7 +10,7 @@ author: |-
   RuCu6[https://github.com/RuCu6]
   Maasea[https://github.com/Maasea]
 homepage: "https://biliverse.github.io/guide/ad-block"
-icon: "https://raw.githubusercontent.com/Micvad/Universe/refs/heads/test/feed-large-video/ADBlock/src/assets/icon_rounded.png"
+icon: "https://raw.githubusercontent.com/Micvad/Universe/main/ADBlock/src/assets/icon_rounded.png"
 category: "MyUniverse"
 date: "2026-12-15 00:33:19"
 version: "0.7.5"
@@ -141,14 +141,14 @@ http:
 
 script-providers:
   PreferencePanes.Config.ADBlock:
-    url: https://raw.githubusercontent.com/Micvad/Universe/refs/heads/test/feed-large-video/ADBlock/dist/config.bundle.js
+    url: https://raw.githubusercontent.com/Micvad/Universe/main/ADBlock/dist/config.bundle.js
     interval: 86400
   📺 BiliBili.ADBlock.request.json:
-    url: https://raw.githubusercontent.com/Micvad/Universe/refs/heads/test/feed-large-video/ADBlock/dist/request.bundle.js
+    url: https://raw.githubusercontent.com/Micvad/Universe/main/ADBlock/dist/request.bundle.js
     interval: 86400
   📺 BiliBili.ADBlock.response.json:
-    url: https://raw.githubusercontent.com/Micvad/Universe/refs/heads/test/feed-large-video/ADBlock/dist/response.bundle.js
+    url: https://raw.githubusercontent.com/Micvad/Universe/main/ADBlock/dist/response.bundle.js
     interval: 86400
   📺 BiliBili.ADBlock.response.grpc:
-    url: https://raw.githubusercontent.com/Micvad/Universe/refs/heads/test/feed-large-video/ADBlock/dist/response.bundle.js
+    url: https://raw.githubusercontent.com/Micvad/Universe/main/ADBlock/dist/response.bundle.js
     interval: 86400
