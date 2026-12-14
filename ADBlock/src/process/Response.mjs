@@ -267,6 +267,12 @@ export async function Response($request, $response, KV) {
 									Console.warn("用户设置推荐页广告不去除");
 									break;
 							}
+							if (Settings?.Feed?.HideLargeVideo && body?.code === 0 && Array.isArray(body.data?.items)) {
+								body.data.items = body.data.items.filter(item => {
+									if (!/^large_cover(?:_v\d+)?$/.test(item?.card_type)) return true;
+									return !/^(?:inline_)?av(?:_v\d+)?$/.test(item.card_goto ?? item.goto);
+								});
+							}
 							if ((Settings?.Privacy?.Tracking || Settings?.Privacy?.Strict) && Array.isArray(body?.data?.items)) {
 								body.data.items.forEach(item => {
 									adBlock.cleanTracking(item);

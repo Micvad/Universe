@@ -25,6 +25,14 @@ export interface Settings {
          */
         Activity?: boolean;
     /**
+         * [推荐] 隐藏单列大视频
+         *
+         * 隐藏首页推荐流中占满一行的视频，保留双列小卡片。
+         *
+         * @defaultValue true
+         */
+        HideLargeVideo?: boolean;
+    /**
          * [推荐] 去除竖屏视频
          *
          * 是否启用此处修改

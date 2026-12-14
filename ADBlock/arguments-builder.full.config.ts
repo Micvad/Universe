@@ -61,6 +61,13 @@ export const feed: ArgumentItem[] = [
 		description: "是否启用此处修改",
 	},
 	{
+		key: "Feed.HideLargeVideo",
+		name: "[推荐] 隐藏单列大视频",
+		defaultValue: true,
+		type: "boolean",
+		description: "隐藏首页推荐流中占满一行的视频，保留双列小卡片。",
+	},
+	{
 		key: "Feed.Vertical",
 		name: "[推荐] 去除竖屏视频",
 		defaultValue: false,

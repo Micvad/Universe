@@ -2,7 +2,7 @@ import { access, readFile, readdir, writeFile } from "node:fs/promises";
 import pkg from "./package.json" with { type: "json" };
 
 const project = "ADBlock";
-const base = `https://raw.githubusercontent.com/Micvad/Universe/main/${project}/`;
+const base = `https://raw.githubusercontent.com/Micvad/Universe/refs/heads/test/feed-large-video/${project}/`;
 const upstream = `https://github.com/Biliverse/${project}/`;
 for (const file of await readdir("dist")) {
 	if (file.endsWith(".js") || file.endsWith(".json")) continue;

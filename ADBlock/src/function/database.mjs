@@ -5,6 +5,7 @@ export default {
 			Feed: {
 				AD: true,
 				Activity: false,
+				HideLargeVideo: true,
 				Vertical: false,
 				BlockUpLiveList: "",
 				Story: true,
