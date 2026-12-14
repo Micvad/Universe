@@ -1,0 +1,77 @@
+name: "{{@package 'displayName'}}"
+desc: |-
+  {{#each (split (@package 'description') "\n")}}
+  {{{this}}}
+  {{/each}}
+openUrl: "{{@package 'openUrl'}}"
+author: |-
+  {{#each (@package 'contributors')}}
+  {{this}}
+  {{/each}}
+homepage: "{{@package 'homepage'}}"
+icon: "{{@package 'icon'}}"
+category: "{{@package 'organizationName'}}"
+date: "{{now "yyyy-MM-dd HH:mm:ss"}}"
+version: "{{version}}"
+
+http:
+  mitm:
+    - "biliverse.github.io"
+    - "app.bilibili.com"
+    - "app.biliapi.net"
+    - "grpc.biliapi.net"
+  url-rewrite:
+    - ^https:\/\/app\.bilibili\.com\/settings\/(?:\?[^#]*)?$ https://biliverse.github.io/settings/index.html transparent
+    - ^https:\/\/app\.bilibili\.com\/settings\/theme\.css(?:\?[^#]*)?$ https://biliverse.github.io/settings/theme.css transparent
+    - ^https:\/\/app\.bilibili\.com\/settings\/home\.json(?:\?[^#]*)?$ https://biliverse.github.io/settings/home.json transparent
+    - ^https:\/\/app\.bilibili\.com\/settings\/bridge\.mjs(?:\?[^#]*)?$ https://biliverse.github.io/settings/bridge.mjs transparent
+  script:
+    - match: ^https:\/\/(?:biliverse\.github\.io|app\.bilibili\.com)\/api\/(?:get|set|delete)(?:\?.*)?$
+      name: PreferencePanes.API
+      type: request
+      require-body: true
+      max-size: 65536
+    - match: ^https:\/\/(?:biliverse\.github\.io|app\.bilibili\.com)\/api\/Enhanced(?:\?.*)?$
+      name: 📺 Biliverse.Enhanced.Config
+      type: request
+      require-body: false
+    - match: ^https?:\/\/app\.bili(bili\.com|api\.net)\/x\/resource\/show\/tab\/v2\?
+      name: 📺 Biliverse.Enhanced.response
+      type: response
+      require-body: true
+    - match: ^https?:\/\/(grpc|app)\.bili(bili\.com|api\.net)\/bilibili\.app\.show\.v1\.Mixture\/RegionShortcut$
+      name: 📺 Biliverse.Enhanced.request
+      type: request
+      require-body: true
+      binary-mode: true
+    - match: ^https?:\/\/(grpc|app)\.bili(bili\.com|api\.net)\/bilibili\.app\.show\.v1\.Mixture\/RegionList$
+      name: 📺 Biliverse.Enhanced.response
+      type: response
+      require-body: true
+      binary-mode: true
+    - match: ^https?:\/\/app\.bili(bili\.com|api\.net)\/x\/v2\/account\/mine(\/ipad)?\?
+      name: 📺 Biliverse.Enhanced.response
+      type: response
+      require-body: true
+    - match: ^https?:\/\/app\.bili(bili\.com|api\.net)\/x\/v2\/region\/index\?
+      name: 📺 Biliverse.Enhanced.response
+      type: response
+      require-body: true
+    - match: ^https?:\/\/app\.bili(bili\.com|api\.net)\/x\/v2\/channel\/region\/list\?
+      name: 📺 Biliverse.Enhanced.response
+      type: response
+      require-body: true
+
+script-providers:
+  PreferencePanes.API:
+    url: https://github.com/NSNanoCat/PreferencePanes/releases/latest/download/api.js
+    interval: 86400
+  📺 Biliverse.Enhanced.Config:
+    url: https://github.com/Biliverse/Enhanced/releases/download/v{{@package 'version'}}/config.bundle.js
+    interval: 86400
+  📺 Biliverse.Enhanced.request:
+    url: https://github.com/Biliverse/Enhanced/releases/download/v{{@package 'version'}}/request.bundle.js
+    interval: 86400
+  📺 Biliverse.Enhanced.response:
+    url: https://github.com/Biliverse/Enhanced/releases/download/v{{@package 'version'}}/response.bundle.js
+    interval: 86400
