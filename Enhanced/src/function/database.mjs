@@ -1,6 +1,7 @@
 export default {
 	Enhanced: {
 		Settings: {
+			Live: { HideBanner: true },
 			Home: {
 				Switch: "true",
 				Top_left: "mine",
