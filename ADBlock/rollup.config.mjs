@@ -22,18 +22,27 @@ export function configAsset(suffix = "") {
 	};
 }
 
-const banner = chunk =>
-	`console.log('Date: ${new Date().toLocaleString("zh-CN", { timeZone: "PRC" })}');\nconsole.log('Version: ${process.env.BUILD_VERSION || pkg.version}');\nconsole.log('${chunk.fileName}');\nconsole.log('${pkg.displayName}');\n/* 项目主页：${pkg.homepage} */\n/* Project homepage: ${pkg.homepage} */`;
+const banner = `/* Version: ${process.env.BUILD_VERSION || pkg.version} */\n/* 项目主页：${pkg.homepage} */\n/* Project homepage: ${pkg.homepage} */`;
+
+// 避免在调试日志关闭时序列化整个共享缓存和每项设置。
+// Avoid serializing the shared cache and each setting when debug logging is disabled.
+const lazyStorageLogs = {
+	name: "lazy-storage-logs",
+	transform(code, id) {
+		if (!id.replaceAll("\\", "/").endsWith("/@nsnanocat/util/getStorage.mjs")) return null;
+		return code.replace(/^(\t*)Console\.debug\((?=[^\n]*JSON\.stringify\()/gm, '$1if (Console.logLevel === "DEBUG" || Console.logLevel === "ALL") Console.debug(');
+	},
+};
 
 export default [
 	{
 		input: "./src/request.js",
 		output: { file: "./dist/request.bundle.js", format: "es", banner },
-		plugins: [nodeResolve(), commonjs(), terser(), configAsset()],
+		plugins: [nodeResolve(), lazyStorageLogs, commonjs(), terser(), configAsset()],
 	},
 	{
 		input: "./src/response.js",
 		output: { file: "./dist/response.bundle.js", format: "es", banner },
-		plugins: [nodeResolve(), commonjs(), terser()],
+		plugins: [nodeResolve(), lazyStorageLogs, commonjs(), terser()],
 	},
 ];

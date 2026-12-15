@@ -17,7 +17,6 @@ import getStorage from "@nsnanocat/util/getStorage.mjs";
  * Settings, caches, and configurations.
  */
 export default async function setENV(name, platforms, database, KV) {
-	Console.log("☑️ Set Environment Variables");
 	const { Settings, Caches, Configs } = getStorage(name, platforms, database);
 	if (KV) {
 		for (const platform of [platforms].flat(Number.POSITIVE_INFINITY)) {
@@ -25,10 +24,9 @@ export default async function setENV(name, platforms, database, KV) {
 		}
 	}
 	/***************** Settings *****************/
-	Console.info(`typeof Settings: ${typeof Settings}`, `Settings: ${JSON.stringify(Settings, null, 2)}`);
+	if (Console.logLevel === "DEBUG" || Console.logLevel === "ALL") Console.debug(`typeof Settings: ${typeof Settings}`, `Settings: ${JSON.stringify(Settings, null, 2)}`);
 	/***************** Caches *****************/
 	//Console.debug(`typeof Caches: ${typeof Caches}`, `Caches: ${JSON.stringify(Caches, null, 2)}`);
 	/***************** Configs *****************/
-	Console.log("✅ Set Environment Variables");
 	return { Settings, Caches, Configs };
 }

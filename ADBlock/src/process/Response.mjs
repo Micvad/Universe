@@ -36,13 +36,22 @@ export async function Response($request, $response, KV) {
 	const { Settings, Caches } = await setENV("Biliverse", "ADBlock", database, KV);
 	// 原实现还会解构 Configs；当前流程暂未使用，保留下面的原结构供后续功能恢复。
 	// const { Settings, Caches, Configs } = await setENV("Biliverse", "ADBlock", database, KV);
-	const adBlock = new ADBlock();
 	Console.logLevel = Settings.LogLevel;
+	if (Console.logLevel === "DEBUG" || Console.logLevel === "ALL") Console.debug($request.url);
 	// 环境合并完成后再输出分级日志，确保整次执行使用所选配置来源的最终日志等级。
 	// Emit leveled logs after merging settings so the selected configuration sources determine the final log level.
-	Console.info(`url: ${url.toJSON()}`);
-	Console.info(`PATHs: ${PATHs}`);
-	Console.info(`FORMAT: ${FORMAT}`);
+	// 保留客户端状态头修正，Web 帧仍需解析尾部元数据。
+	// Preserve client status headers. Web frames still require trailer translation.
+	if (
+		(FORMAT === "application/grpc" || FORMAT === "application/grpc+proto") &&
+		url.pathname === "/bilibili.community.service.dm.v1.DM/DmSegMobile" &&
+		Settings.DM?.Colorful !== true &&
+		Settings.DM?.Airborne !== true
+	) {
+		$response.headers = fixHeaders($request.headers ?? {}, $response.headers);
+		return $response;
+	}
+	const adBlock = new ADBlock();
 	// 创建空数据
 	let body = { code: 0, message: "0", data: {} };
 	// 格式判断
@@ -105,7 +114,7 @@ export async function Response($request, $response, KV) {
 									break;
 								}
 								case false:
-									Console.warn("用户设置开屏页广告不去除");
+									Console.debug("用户设置开屏页广告不去除");
 									break;
 							}
 							break;
@@ -114,158 +123,128 @@ export async function Response($request, $response, KV) {
 								case true:
 								default: {
 									if (body?.code === 0 && Array.isArray(body?.data?.items) && body.data.items.length) {
-										//区分pad与phone
-										body.data.items = await Promise.all(
-											body.data.items.map(async item => {
-												if (!item || typeof item !== "object") return item;
-												const { card_type: cardType, card_goto: cardGoto, goto: Goto } = item;
-												if (cardType && cardGoto) {
-													if (["banner_v8", "banner_ipad_v8"].includes(cardType) && cardGoto === "banner") {
-														switch (Settings?.Feed?.Activity) {
-															case true:
-																Caches.banner_hash = item.hash;
-																// 缓存 banner_hash；缺少该字段时会出现无法伪造的活动页。
-																// Cache banner_hash; without it, an activity page that cannot be forged appears.
-																if (KV) await KV.setItem("@Biliverse.ADBlock.Caches", Caches);
-																else Storage.setItem("@Biliverse.ADBlock.Caches", Caches);
-																Console.info("✅ 推荐页活动大图去除");
-																return undefined;
-															case false:
-															default:
-																if (Array.isArray(item.banner_item)) {
-																	item.banner_item = item.banner_item.filter(i => {
-																		if (i.type === "ad" || i.type === "ad_inline") {
-																			Console.info("✅ 推荐页大图广告去除");
-																			return false;
-																		}
-																		return true;
-																	});
-																}
-																break;
-														}
-													} else if (["cm_v2", "cm_v1"].includes(cardType) && ["ad_web_s", "ad_av", "ad_web_gif"].includes(cardGoto)) {
-														// ad_player大视频广告 ad_web_gif大gif广告 ad_web_s普通小广告 ad_av创作推广广告 ad_inline_3d  上方大的视频3d广告 ad_inline_eggs 上方大的视频广告 ad_inline_live 华为问界
-														Console.info(`✅ ${cardGoto}广告去除`);
-														if (url.searchParams.get("device") !== "phone") {
-															return undefined; //pad直接去除
-														} else {
-															await fixPosition().then(result => (item = result)); //小广告补位
-														}
-													} else if (cardGoto === "live" && cardType === "small_cover_v9") {
-														let BlockUpLiveList = Settings?.Feed?.BlockUpLiveList;
-														if (typeof BlockUpLiveList === "number") {
-															BlockUpLiveList = BlockUpLiveList.toString();
-														}
-														if (
-															BlockUpLiveList?.split(",")
-																.map(item => item.trim())
-																.filter(Boolean)
-																.includes(String(item?.args?.up_id))
-														) {
-															Console.info(`✅ 屏蔽Up主<${item?.args?.up_name}>直播推广`);
-															await fixPosition().then(result => (item = result)); //小广告补位
-														}
-													} else if (cardType === "cm_v2" && ["ad_player", "ad_inline_3d", "ad_inline_eggs", "ad_inline_live"].includes(cardGoto)) {
-														Console.info(`✅ ${cardGoto}广告去除`);
-														return undefined; //大广告直接去除
-													} else if (cardType === "small_cover_v10" && cardGoto === "game") {
-														Console.info("✅ 游戏广告去除");
-														if (url.searchParams.get("device") !== "phone") {
-															return undefined; //pad直接去除
-														} else {
-															await fixPosition().then(result => (item = result)); //小广告补位
-														}
-													} else if (cardType === "cm_double_v9" && cardGoto === "ad_inline_av") {
-														Console.info("✅ 大视频广告去除");
-														return undefined; //大广告直接去除
-													} else if (Goto === "vertical_av") {
-														switch (Settings?.Feed?.Vertical) {
-															case true:
-																Console.info("✅ 竖屏视频去除");
-																await fixPosition().then(result => (item = result)); //小视频补位
-																break;
-															case false:
-															default:
-																Console.warn("用户设置推荐页竖屏视频不去除");
-																break;
-														}
-													}
-												}
-												if (adBlock.isFeedAd(item)) {
-													Console.info(`✅ 推荐页兜底规则触发：卡片类型：${cardType ?? ""}-卡片av：${cardGoto ?? ""}/${Goto ?? ""}`);
-													return undefined;
-												}
-												return item;
-											}),
-										);
-										body.data.items = body.data.items.filter(fix => fix !== undefined);
-									}
-									async function fixPosition() {
-										let itemsCache = KV ? await KV.getItem("@Biliverse.Index.Caches", []) : Storage.getItem("@Biliverse.Index.Caches", []);
-										if (!Array.isArray(itemsCache)) itemsCache = [];
-										let singleItem;
-										if (itemsCache.length > 0) {
-											singleItem = itemsCache.pop();
-											Console.info("✅ 推荐页空缺位填充成功");
-										} else {
-											//重新获取填充位
-											const myRequest = {
-												url: $request.url,
-												headers: $request.headers,
-											};
-											await fetch(myRequest).then(async response => {
-												try {
-													const body = JSON.parse(response.body || "{}");
-													if (Array.isArray(body?.data?.items) && body.data.items.length) {
-														body.data.items = body.data.items
-															.map(item => {
-																if (!item || typeof item !== "object" || adBlock.isFeedAd(item)) return undefined;
-																const { card_type: cardType, card_goto: cardGoto, goto: Goto } = item;
-																if (cardType && cardGoto) {
-																	if (cardType === "banner_v8" && cardGoto === "banner") {
-																		return undefined;
-																	} else if (cardType === "cm_v2" && ["ad_web_s", "ad_av", "ad_web_gif", "ad_player", "ad_inline_3d", "ad_inline_eggs", "ad_inline_live"].includes(cardGoto)) {
-																		return undefined;
-																	} else if (cardType === "small_cover_v10" && cardGoto === "game") {
-																		return undefined;
-																	} else if (cardType === "cm_double_v9" && cardGoto === "ad_inline_av") {
-																		return undefined;
-																	} else if (cardType === "large_cover_v9" && cardGoto === "inline_av_v2") {
-																		//补位不需要大视频
-																		return undefined;
-																	} else if (Goto === "vertical_av") {
-																		//补位不需要竖屏视频
-																		return undefined;
+										// 区分手机和平板，按原顺序为整页分配补位卡片。
+										// Distinguish phones from tablets and fill all slots in page order.
+										const slots = [];
+										const blocked = new Set(String(Settings.Feed?.BlockUpLiveList ?? "").split(",").map(id => id.trim()).filter(Boolean));
+										let bannerHash = Caches.banner_hash;
+										const items = body.data.items.map((item, index) => {
+											if (!item || typeof item !== "object") return item;
+											const { card_type: cardType, card_goto: cardGoto, goto: Goto } = item;
+											if (cardType && cardGoto) {
+												if (["banner_v8", "banner_ipad_v8"].includes(cardType) && cardGoto === "banner") {
+													switch (Settings?.Feed?.Activity) {
+														case true:
+															bannerHash = item.hash;
+															// 缓存 banner_hash；缺少该字段时会出现无法伪造的活动页。
+															// Cache banner_hash; without it, an activity page that cannot be forged appears.
+															Console.info("✅ 推荐页活动大图去除");
+															return undefined;
+														case false:
+														default:
+															if (Array.isArray(item.banner_item)) {
+																item.banner_item = item.banner_item.filter(i => {
+																	if (i.type === "ad" || i.type === "ad_inline") {
+																		Console.info("✅ 推荐页大图广告去除");
+																		return false;
 																	}
-																}
-																return item;
-															})
-															.filter(fix => fix !== undefined);
-														if (KV) await KV.setItem("@Biliverse.Index.Caches", body.data.items);
-														else Storage.setItem("@Biliverse.Index.Caches", body.data.items);
-														Console.info("✅ 推荐页缓存数组补充成功");
-													} else {
-														Console.warn("访问推荐页尝试填补失败");
+																	return true;
+																});
+															}
+															break;
 													}
-												} catch (e) {
-													Console.error(e, response);
+												} else if (["cm_v2", "cm_v1"].includes(cardType) && ["ad_web_s", "ad_av", "ad_web_gif"].includes(cardGoto)) {
+													// ad_player大视频广告 ad_web_gif大gif广告 ad_web_s普通小广告 ad_av创作推广广告 ad_inline_3d  上方大的视频3d广告 ad_inline_eggs 上方大的视频广告 ad_inline_live 华为问界
+													Console.info(`✅ ${cardGoto}广告去除`);
+													if (url.searchParams.get("device") !== "phone") {
+														return undefined; //pad直接去除
+													} else {
+														slots.push(index);
+														return undefined;
+													}
+												} else if (cardGoto === "live" && cardType === "small_cover_v9") {
+													if (blocked.has(String(item?.args?.up_id))) {
+														Console.info(`✅ 屏蔽Up主<${item?.args?.up_name}>直播推广`);
+														slots.push(index);
+														return undefined;
+													}
+												} else if (cardType === "cm_v2" && ["ad_player", "ad_inline_3d", "ad_inline_eggs", "ad_inline_live"].includes(cardGoto)) {
+													Console.info(`✅ ${cardGoto}广告去除`);
+													return undefined; //大广告直接去除
+												} else if (cardType === "small_cover_v10" && cardGoto === "game") {
+													Console.info("✅ 游戏广告去除");
+													if (url.searchParams.get("device") !== "phone") {
+														return undefined; //pad直接去除
+													} else {
+														slots.push(index);
+														return undefined;
+													}
+												} else if (cardType === "cm_double_v9" && cardGoto === "ad_inline_av") {
+													Console.info("✅ 大视频广告去除");
+													return undefined; //大广告直接去除
+												} else if (Goto === "vertical_av") {
+													switch (Settings?.Feed?.Vertical) {
+														case true:
+															Console.info("✅ 竖屏视频去除");
+															slots.push(index);
+															return undefined;
+														case false:
+														default:
+															Console.debug("用户设置推荐页竖屏视频不去除");
+															break;
+													}
 												}
-											});
-											itemsCache = KV ? await KV.getItem("@Biliverse.Index.Caches", []) : Storage.getItem("@Biliverse.Index.Caches", []);
-											if (!Array.isArray(itemsCache)) itemsCache = [];
-											if (itemsCache.length > 0) {
-												singleItem = itemsCache.pop();
-												Console.info("✅ 推荐页空缺位填充成功");
+											}
+											if (adBlock.isFeedAd(item)) {
+												Console.info(`✅ 推荐页兜底规则触发：卡片类型：${cardType ?? ""}-卡片av：${cardGoto ?? ""}/${Goto ?? ""}`);
+												return undefined;
+											}
+											return item;
+										});
+										if (bannerHash !== Caches.banner_hash) {
+											Caches.banner_hash = bannerHash;
+											if (KV) await KV.setItem("@Biliverse.ADBlock.Caches", Caches);
+											else Storage.setItem("@Biliverse.ADBlock.Caches", Caches);
+										}
+										if (slots.length) {
+											const key = "@Biliverse.Index.Caches";
+											const cached = KV ? await KV.getItem(key, []) : Storage.getItem(key, []);
+											const pool = Array.isArray(cached) ? cached.slice() : [];
+											let fetched = false;
+											for (const index of slots) {
+												if (!pool.length && !fetched) {
+													fetched = true;
+													try {
+														const response = await fetch({ url: $request.url, headers: $request.headers });
+														const candidates = JSON.parse(response.body || "{}");
+														if ((candidates?.code ?? 0) === 0 && Array.isArray(candidates.data?.items)) {
+															for (const item of candidates.data.items) {
+																if (!item || typeof item !== "object" || adBlock.isFeedAd(item)) continue;
+																if (["banner", "game"].includes(item.card_goto) || item.goto === "vertical_av") continue;
+																if (item.card_type === "large_cover_v9" && item.card_goto === "inline_av_v2") continue;
+																if (item.card_goto === "live" && blocked.has(String(item.args?.up_id))) continue;
+																pool.push(item);
+															}
+														}
+													} catch (error) {
+														Console.warn("访问推荐页尝试填补失败", error);
+													}
+												}
+												if (!pool.length) break;
+												const replacement = pool.pop();
+												if (replacement && !adBlock.isFeedAd(replacement) && !(replacement?.card_goto === "live" && blocked.has(String(replacement.args?.up_id)))) items[index] = replacement;
+											}
+											if (cached?.length || pool.length) {
+												if (KV) await KV.setItem(key, pool);
+												else Storage.setItem(key, pool);
 											}
 										}
-										if (KV) await KV.setItem("@Biliverse.Index.Caches", itemsCache);
-										else Storage.setItem("@Biliverse.Index.Caches", itemsCache);
-										return singleItem;
+										body.data.items = items.filter(item => item !== undefined);
 									}
 									break;
 								}
 								case false:
-									Console.warn("用户设置推荐页广告不去除");
+									Console.debug("用户设置推荐页广告不去除");
 									break;
 							}
 							if (Settings?.Feed?.HideLargeVideo && body?.code === 0 && Array.isArray(body.data?.items)) {
@@ -302,7 +281,7 @@ export async function Response($request, $response, KV) {
 										}
 										break;
 									case false:
-										Console.warn("用户设置首页短视频流广告不去除");
+										Console.debug("用户设置首页短视频流广告不去除");
 										if (Array.isArray(body?.data?.items)) {
 											body.data.items.forEach(item => {
 												adBlock.cleanStoryItem(item, removeStoryCommercial, removeStoryTracking);
@@ -320,7 +299,7 @@ export async function Response($request, $response, KV) {
 									if (Array.isArray(body?.data)) body.data = body.data.filter(item => !adBlock.isHotSearchItem(item));
 									break;
 								case false:
-									Console.warn("用户设置搜索页热搜内容不去除");
+									Console.debug("用户设置搜索页热搜内容不去除");
 									break;
 							}
 							break;
@@ -334,7 +313,7 @@ export async function Response($request, $response, KV) {
 							if (Settings?.View?.AD !== false) {
 								body = { code: -404, message: "-404", ttl: 1, data: null };
 								Console.info("✅ 播放页广告素材去除");
-							} else Console.warn("用户设置播放页广告素材不去除");
+							} else Console.debug("用户设置播放页广告素材不去除");
 							break;
 						case "/pgc/page/bangumi": // 追番页
 						case "/pgc/page/cinema/tab": // 观影页
@@ -357,7 +336,7 @@ export async function Response($request, $response, KV) {
 									}
 									break;
 								case false:
-									Console.warn("用户设置观影页广告不去除");
+									Console.debug("用户设置观影页广告不去除");
 									break;
 							}
 							break;
@@ -371,7 +350,7 @@ export async function Response($request, $response, KV) {
 									if (Array.isArray(body?.data?.item)) body.data.item = body.data.item.filter(i => !(i.goto === "ad"));
 									break;
 								case false:
-									Console.warn("用户设置首页广告不去除");
+									Console.debug("用户设置首页广告不去除");
 									break;
 							}
 							break;
@@ -440,7 +419,7 @@ export async function Response($request, $response, KV) {
 									}
 									break;
 								case false:
-									Console.warn("用户设置直播页广告不去除");
+									Console.debug("用户设置直播页广告不去除");
 									break;
 							}
 							break;
@@ -526,7 +505,7 @@ export async function Response($request, $response, KV) {
 													if (oldLength !== body.fragmentVideo.videos.length) Console.info(`✅ 播放器广告视频片段去除: ${oldLength - body.fragmentVideo.videos.length}`);
 												}
 												rawBody = PlayViewUniteReply.toBinary(body);
-											} else Console.warn("用户设置新版播放器广告不去除");
+											} else Console.debug("用户设置新版播放器广告不去除");
 											break;
 									}
 									break;
@@ -541,7 +520,7 @@ export async function Response($request, $response, KV) {
 													body.topicList = undefined;
 													break;
 												case false:
-													Console.warn("用户设置动态综合页热门话题不去除");
+													Console.debug("用户设置动态综合页热门话题不去除");
 													break;
 											}
 											switch (Settings?.Dynamic?.MostVisited) {
@@ -565,7 +544,7 @@ export async function Response($request, $response, KV) {
 															break;
 														case false:
 														default:
-															Console.warn("用户设置动态综合页最常访问不去除");
+															Console.debug("用户设置动态综合页最常访问不去除");
 															break;
 													}
 													break;
@@ -583,7 +562,7 @@ export async function Response($request, $response, KV) {
 													}
 													break;
 												case false:
-													Console.warn("用户设置动态综合页广告动态不去除");
+													Console.debug("用户设置动态综合页广告动态不去除");
 													break;
 											}
 											rawBody = DynAllReply.toBinary(body);
@@ -604,7 +583,7 @@ export async function Response($request, $response, KV) {
 													}
 													break;
 												case false:
-													Console.warn("用户设置动态视频页广告动态不去除");
+													Console.debug("用户设置动态视频页广告动态不去除");
 													break;
 											}
 											switch (Settings?.Dynamic?.MostVisited) {
@@ -614,7 +593,7 @@ export async function Response($request, $response, KV) {
 													break;
 												case false:
 												default:
-													Console.warn("用户设置动态视频页最常访问不去除");
+													Console.debug("用户设置动态视频页最常访问不去除");
 													break;
 											}
 											rawBody = DynVideoReply.toBinary(body);
@@ -629,7 +608,7 @@ export async function Response($request, $response, KV) {
 												body.list = body.list.filter(item => !adBlock.isDynamicAd(item));
 												Console.info(`✅ 个人动态流广告卡片去除: ${oldLength - body.list.length}`);
 												rawBody = ReplyType.toBinary(body);
-											} else Console.warn("用户设置个人动态流广告卡片不去除");
+											} else Console.debug("用户设置个人动态流广告卡片不去除");
 											break;
 										}
 									}
@@ -676,20 +655,20 @@ export async function Response($request, $response, KV) {
 													rawBody = ViewReply.toBinary(body);
 													break;
 												case false:
-													Console.warn("用户设置播放页广告不去除");
+													Console.debug("用户设置播放页广告不去除");
 													break;
 											}
 											break;
 										case "RelatesFeed": // 播放页下方推荐卡
 											body = ViewRelatesFeedReply.fromBinary(rawBody);
 											if (Settings?.View?.AD !== false) body.list = body.list.filter(filterRelate);
-											else Console.warn("用户设置播放页关联推荐广告不去除");
+											else Console.debug("用户设置播放页关联推荐广告不去除");
 											rawBody = ViewRelatesFeedReply.toBinary(body);
 											break;
 										case "PlayerRelates": // 播放器下方推荐卡
 											body = PlayerRelatesReply.fromBinary(rawBody);
 											if (Settings?.View?.AD !== false) body.list = body.list.filter(filterRelate);
-											else Console.warn("用户设置播放器关联推荐广告不去除");
+											else Console.debug("用户设置播放器关联推荐广告不去除");
 											rawBody = PlayerRelatesReply.toBinary(body);
 											break;
 										case "ViewProgress": // 播放过程中的引导卡片
@@ -697,7 +676,7 @@ export async function Response($request, $response, KV) {
 											if (Settings?.View?.AD !== false && body.videoGuide) {
 												body.videoGuide = undefined;
 												Console.info("✅ 旧版播放器过程引导卡片去除");
-											} else if (Settings?.View?.AD === false) Console.warn("用户设置旧版播放器过程引导卡片不去除");
+											} else if (Settings?.View?.AD === false) Console.debug("用户设置旧版播放器过程引导卡片不去除");
 											rawBody = ViewProgressReply.toBinary(body);
 											break;
 										case "TFInfo": {
@@ -731,7 +710,7 @@ export async function Response($request, $response, KV) {
 												case true:
 												default:
 													body = ViewUniteReply.fromBinary(rawBody);
-													Console.debug(`ViewUniteReply: ${JSON.stringify(body, null, 2)}`);
+													if (Console.logLevel === "DEBUG" || Console.logLevel === "ALL") Console.debug(`ViewUniteReply: ${JSON.stringify(body, null, 2)}`);
 													if (body.cm) {
 														Console.info("✅ 视频下方广告去除");
 														body.cm = undefined;
@@ -756,7 +735,7 @@ export async function Response($request, $response, KV) {
 													rawBody = ViewUniteReply.toBinary(body);
 													break;
 												case false:
-													Console.warn("用户设置up主推荐广告不去除");
+													Console.debug("用户设置up主推荐广告不去除");
 													break;
 											}
 											break;
@@ -784,14 +763,14 @@ export async function Response($request, $response, KV) {
 													break;
 												}
 												case false:
-													Console.warn("用户设置视频页异步广告不去除");
+													Console.debug("用户设置视频页异步广告不去除");
 													break;
 											}
 											break;
 										case "RelatesFeed": // 播放页下方推荐卡
 											body = RelatesFeedReply.fromBinary(rawBody);
 											if (Settings?.View?.AD !== false) body.relates = body.relates.filter(filterRelateCard);
-											else Console.warn("用户设置播放页关联推荐广告不去除");
+											else Console.debug("用户设置播放页关联推荐广告不去除");
 											rawBody = RelatesFeedReply.toBinary(body);
 											break;
 										case "ViewProgress": // 播放过程中的素材
@@ -799,7 +778,7 @@ export async function Response($request, $response, KV) {
 											if (Settings?.View?.AD !== false && body.videoGuide?.material?.length) {
 												body.videoGuide.material = [];
 												Console.info("✅ 新版播放器过程推广素材去除");
-											} else if (Settings?.View?.AD === false) Console.warn("用户设置新版播放器过程推广素材不去除");
+											} else if (Settings?.View?.AD === false) Console.debug("用户设置新版播放器过程推广素材不去除");
 											rawBody = ViewUniteProgressReply.toBinary(body);
 											break;
 										case "PlayPause": // 暂停广告
@@ -837,7 +816,7 @@ export async function Response($request, $response, KV) {
 													break;
 												case false:
 												default:
-													Console.warn("用户设置交互式弹幕不去除");
+													Console.debug("用户设置交互式弹幕不去除");
 													break;
 											}
 											if (body.activityMeta.length) {
@@ -857,7 +836,7 @@ export async function Response($request, $response, KV) {
 													break;
 												case false:
 												default:
-													Console.warn("用户设置会员弹幕不修改");
+													Console.debug("用户设置会员弹幕不修改");
 													break;
 											}
 											switch (Settings?.DM?.Airborne) {
@@ -880,7 +859,7 @@ export async function Response($request, $response, KV) {
 												}
 												case false:
 												default:
-													Console.warn("用户设置空降助手关闭");
+													Console.debug("用户设置空降助手关闭");
 													break;
 											}
 											rawBody = DmSegMobileReply.toBinary(body);
@@ -913,7 +892,7 @@ export async function Response($request, $response, KV) {
 													}
 													body.subjectTopCards = body.subjectTopCards.filter(item => !adBlock.isCommercialTopCard(item));
 												} else {
-													Console.warn("用户设置评论列表广告不去除");
+													Console.debug("用户设置评论列表广告不去除");
 												}
 												const replies = [...body.replies, ...body.topReplies, body.upTop, body.adminTop, body.voteTop];
 												if (Settings?.Reply?.CommercialLinks || Settings?.Privacy?.Strict) {
@@ -957,7 +936,7 @@ export async function Response($request, $response, KV) {
 													Console.info(`✅ 评论编辑器商品能力去除: ${oldLength - body.input.funcButtons.buttons.length}`);
 												}
 												rawBody = SubjectDescriptionReply.toBinary(body);
-											} else Console.warn("用户设置评论编辑器商品能力不去除");
+											} else Console.debug("用户设置评论编辑器商品能力不去除");
 											break;
 									}
 									break;
@@ -1004,11 +983,11 @@ export async function Response($request, $response, KV) {
 													const oldLength = body.item.length;
 													body.item = body.item.filter(item => !adBlock.isSearchAd(item));
 													Console.info(`✅ 搜索页广告去除: ${oldLength - body.item.length}`);
-												} else Console.warn("用户设置搜索页广告不去除");
+												} else Console.debug("用户设置搜索页广告不去除");
 												if (removeTracking) {
 													const changed = adBlock.cleanTracking(body, "Search");
 													Console.info(`✅ 搜索页响应跟踪参数去除: ${changed}`);
-												} else Console.warn("用户设置搜索页响应跟踪参数不去除");
+												} else Console.debug("用户设置搜索页响应跟踪参数不去除");
 												rawBody = SearchAllResponse.toBinary(body);
 											}
 											break;

@@ -10,8 +10,6 @@ export async function Request($request, KV) {
 	let $response;
 	// 解构URL
 	const url = new URL($request.url);
-	// 获取连接参数
-	const PATHs = url.pathname.split("/").filter(Boolean);
 	// 解析格式
 	const FORMAT = ($request.headers?.["Content-Type"] ?? $request.headers?.["content-type"])?.split(";")?.[0];
 	/**
@@ -22,11 +20,11 @@ export async function Request($request, KV) {
 	// 原实现还会解构 Configs；当前流程暂未使用，保留下面的原结构供后续功能恢复。
 	// const { Settings, Caches, Configs } = await setENV("Biliverse", "ADBlock", database, KV);
 	Console.logLevel = Settings.LogLevel;
+	if (Console.logLevel === "DEBUG" || Console.logLevel === "ALL") Console.debug($request.url);
 	// 环境合并完成后再输出分级日志，确保整次执行使用所选配置来源的最终日志等级。
 	// Emit leveled logs after merging settings so the selected configuration sources determine the final log level.
-	Console.info(`url: ${url.toJSON()}`);
-	Console.info(`PATHs: ${PATHs}`);
-	Console.info(`FORMAT: ${FORMAT}`);
+	if (url.pathname === "/bilibili.community.service.dm.v1.DM/DmSegMobile" && Settings.DM?.Airborne !== true) return { $request, $response };
+	if (url.pathname === "/x/v2/feed/index" && Settings.Feed?.Activity === false) return { $request, $response };
 	// 预留的通用响应结构，当前请求处理流程暂未使用。
 	// const body = { code: 0, message: "0", data: {} };
 	// 方法判断
