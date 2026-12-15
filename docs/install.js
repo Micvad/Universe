@@ -7,61 +7,79 @@ const clients = new Map([
   ["shadowrocket", ["Shadowrocket", "srmodule", "shadowrocket://install?module="]],
   ["qx", ["Quantumult X", "snippet", "quantumult-x:///add-resource?remote-resource="]]
 ]);
-const projects = new Map([
-  ["Enhanced", "界面与导航"],
-  ["ADBlock", "广告与横幅过滤"],
-  ["Redirect", "视频 CDN 重定向"]
-]);
 const query = new URLSearchParams(location.search);
-const client = document.getElementById("client");
-const project = document.getElementById("project");
-const launch = document.getElementById("launch");
-const raw = document.getElementById("raw");
-const url = document.getElementById("url");
+const list = document.getElementById("list");
+const install = document.getElementById("install");
 const copy = document.getElementById("copy");
-const help = document.getElementById("help");
-const intro = help.textContent;
-for (const [id, [name]] of clients) client.add(new Option(name, id));
-if (clients.has(query.get("app"))) client.value = query.get("app");
-function showProjects(selected) {
-  project.replaceChildren();
-  for (const [id, description] of projects) {
-    if (id === "Redirect" && ["qx", "shadowrocket"].includes(client.value)) continue;
-    project.add(new Option(id + " · " + description, id));
+const hint = document.getElementById("hint");
+const manual = document.getElementById("manual");
+const input = manual.querySelector("input");
+const notice = document.getElementById("notice");
+const intro = hint.textContent;
+let copying = false;
+let selected;
+let timer;
+
+function setMode(value) {
+  copying = value;
+  install.setAttribute("aria-pressed", String(!value));
+  copy.setAttribute("aria-pressed", String(value));
+  hint.textContent = value ? "点模块名复制订阅地址，再到客户端手动导入。" : intro;
+  manual.hidden = true;
+  notice.textContent = "";
+  for (const link of list.querySelectorAll("a")) {
+    link.href = value ? link.dataset.source : link.dataset.launch;
   }
-  if ([...project.options].some(option => option.value === selected)) project.value = selected;
 }
-function render() {
-  const [name, ext, scheme] = clients.get(client.value);
-  const id = project.value;
-  const stem = id === "Enhanced" ? "Biliverse" : "BiliBili";
-  const source = "https://raw.githubusercontent.com/Micvad/Universe/dev/" + id + "/dist/" + stem + "." + id + "." + ext;
-  const payload = client.value === "qx" ? JSON.stringify({rewrite_remote:[source + ", tag=t-MyUniverse-" + id + ", enabled=true"]}) : source;
-  url.value = raw.href = source;
-  launch.href = scheme + encodeURIComponent(payload);
-  launch.textContent = "在 " + name + " 中安装 " + id + " ↗";
-  document.title = id + " · " + name + " | MyUniverse 测试版";
-  help.textContent = intro;
-}
-showProjects(query.get("module"));
-render();
-function update() {
-  render();
-  history.replaceState(null, "", "?app=" + client.value + "&module=" + project.value);
-}
-client.onchange = () => { showProjects(project.value); update(); };
-project.onchange = update;
-url.onclick = () => url.select();
-copy.onclick = async () => {
-  try {
-    await navigator.clipboard.writeText(url.value);
-    help.textContent = "已复制订阅地址，请在 " + clients.get(client.value)[0] + " 中手动导入。";
-  } catch {
-    url.focus();
-    url.select();
-    help.textContent = "已选中地址，请长按选择“复制”。";
+install.onclick = () => setMode(false);
+copy.onclick = () => setMode(true);
+input.onclick = () => input.select();
+
+for (const [key, [name, ext, scheme]] of clients) {
+  const group = document.createElement("section");
+  const heading = document.createElement("h2");
+  const format = document.createElement("small");
+  heading.textContent = name;
+  format.textContent = "." + ext;
+  heading.append(format);
+  const actions = document.createElement("div");
+  actions.className = "actions";
+  group.append(heading, actions);
+  list.append(group);
+  for (const id of ["Enhanced", "ADBlock", "Redirect"]) {
+    if (id === "Redirect" && ["qx", "shadowrocket"].includes(key)) continue;
+    const stem = id === "Enhanced" ? "Biliverse" : "BiliBili";
+    const source = "https://raw.githubusercontent.com/Micvad/Universe/dev/" + id + "/dist/" + stem + "." + id + "." + ext;
+    const payload = key === "qx" ? JSON.stringify({rewrite_remote: [source + ", tag=t-MyUniverse-" + id + ", enabled=true"]}) : source;
+    const link = document.createElement("a");
+    link.className = id;
+    link.textContent = id;
+    link.setAttribute("aria-label", name + " · " + id);
+    link.dataset.source = source;
+    link.href = link.dataset.launch = scheme + encodeURIComponent(payload);
+    link.onclick = async event => {
+      if (!copying) return;
+      event.preventDefault();
+      manual.hidden = true;
+      try {
+        await navigator.clipboard.writeText(source);
+        notice.textContent = "已复制 " + name + " · " + id;
+        clearTimeout(timer);
+        timer = setTimeout(() => { notice.textContent = ""; }, 2200);
+      } catch {
+        manual.hidden = false;
+        input.value = source;
+        input.focus();
+        input.select();
+      }
+    };
+    actions.append(link);
+    if (query.get("app") === key && query.get("module") === id) {
+      selected = link;
+      link.classList.add("selected");
+      list.prepend(group);
+      document.title = id + " · " + name + " | MyUniverse 测试版";
+    }
   }
-};
-if (query.get("open") === "1" && query.get("app") === client.value && query.get("module") === project.value) {
-  location.assign(launch.href);
 }
+if (selected && query.get("open") === "1") location.assign(selected.href);
