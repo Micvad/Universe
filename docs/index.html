@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MyUniverse · 安装模块</title>
+</head>
+<body>
+<a href="./main/">正式版</a> · <a href="./dev/">测试版</a>
+<script>
+const params = new URLSearchParams(location.search);
+const legacy = params.has("app") || params.get("v") === "5fb0f8a3";
+location.replace((legacy ? "./dev/" : "./main/") + location.search);
+</script>
+</body>
+</html>
