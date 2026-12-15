@@ -21,6 +21,9 @@ import { DetailListReply, MainListReply, ReplyInfoReply } from "@biliverse/proto
 import { SubjectDescriptionReply } from "@biliverse/protobuf/bilibili/main/community/reply/v2/reply.js";
 import { PlayViewReply as PGCPlayViewReply } from "@biliverse/protobuf/bilibili/pgc/gateway/player/v2/playurl.js";
 import { SearchAllResponse } from "@biliverse/protobuf/bilibili/polymer/app/search/v1/search.js";
+// 仅独立 Surge 构建注入此常量，其他客户端继续使用原处理流程。
+// Only the separate Surge build supplies this flag. Other clients keep their existing behavior.
+const lowMemory = typeof SURGE_LOW_MEMORY !== "undefined" && SURGE_LOW_MEMORY;
 /***************** Processing *****************/
 export async function Response($request, $response, KV) {
 	// 解构URL
@@ -36,6 +39,14 @@ export async function Response($request, $response, KV) {
 	const { Settings, Caches } = await setENV("Biliverse", "ADBlock", database, KV);
 	// 原实现还会解构 Configs；当前流程暂未使用，保留下面的原结构供后续功能恢复。
 	// const { Settings, Caches, Configs } = await setENV("Biliverse", "ADBlock", database, KV);
+	// 未修改的分段弹幕保留原帧及客户端状态头，Web 帧仍需转换。
+	// Preserve unmodified segment frames and client status headers. Web frames still require conversion.
+	if (lowMemory && url.pathname === "/bilibili.community.service.dm.v1.DM/DmSegMobile" &&
+		(FORMAT === "application/grpc" || FORMAT === "application/grpc+proto") &&
+		Settings.DM?.Airborne !== true && Settings.DM?.Colorful !== true) {
+		$response.headers = fixHeaders($request.headers ?? {}, $response.headers);
+		return $response;
+	}
 	const adBlock = new ADBlock();
 	Console.logLevel = Settings.LogLevel;
 	// 环境合并完成后再输出分级日志，确保整次执行使用所选配置来源的最终日志等级。
@@ -201,6 +212,9 @@ export async function Response($request, $response, KV) {
 										body.data.items = body.data.items.filter(fix => fix !== undefined);
 									}
 									async function fixPosition() {
+										// 不在原始推荐页仍驻留内存时下载和解析第二页。
+										// Avoid downloading and parsing another feed while the first one is resident.
+										if (lowMemory) return undefined;
 										let itemsCache = KV ? await KV.getItem("@Biliverse.Index.Caches", []) : Storage.getItem("@Biliverse.Index.Caches", []);
 										if (!Array.isArray(itemsCache)) itemsCache = [];
 										let singleItem;
@@ -731,7 +745,7 @@ export async function Response($request, $response, KV) {
 												case true:
 												default:
 													body = ViewUniteReply.fromBinary(rawBody);
-													Console.debug(`ViewUniteReply: ${JSON.stringify(body, null, 2)}`);
+													if (!lowMemory) Console.debug(`ViewUniteReply: ${JSON.stringify(body, null, 2)}`);
 													if (body.cm) {
 														Console.info("✅ 视频下方广告去除");
 														body.cm = undefined;
