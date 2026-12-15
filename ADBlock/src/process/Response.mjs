@@ -124,10 +124,11 @@ export async function Response($request, $response, KV) {
 							switch (Settings?.Feed?.AD) {
 								case true:
 								default: {
+									const slots = [];
 									if (body?.code === 0 && Array.isArray(body?.data?.items) && body.data.items.length) {
 										//区分pad与phone
 										body.data.items = await Promise.all(
-											body.data.items.map(async item => {
+											body.data.items.map(async (item, index) => {
 												if (!item || typeof item !== "object") return item;
 												const { card_type: cardType, card_goto: cardGoto, goto: Goto } = item;
 												if (cardType && cardGoto) {
@@ -160,7 +161,7 @@ export async function Response($request, $response, KV) {
 														if (url.searchParams.get("device") !== "phone") {
 															return undefined; //pad直接去除
 														} else {
-															await fixPosition().then(result => (item = result)); //小广告补位
+															item = await fixPosition(index); //小广告补位
 														}
 													} else if (cardGoto === "live" && cardType === "small_cover_v9") {
 														let BlockUpLiveList = Settings?.Feed?.BlockUpLiveList;
@@ -174,7 +175,7 @@ export async function Response($request, $response, KV) {
 																.includes(String(item?.args?.up_id))
 														) {
 															Console.info(`✅ 屏蔽Up主<${item?.args?.up_name}>直播推广`);
-															await fixPosition().then(result => (item = result)); //小广告补位
+															item = await fixPosition(index); //小广告补位
 														}
 													} else if (cardType === "cm_v2" && ["ad_player", "ad_inline_3d", "ad_inline_eggs", "ad_inline_live"].includes(cardGoto)) {
 														Console.info(`✅ ${cardGoto}广告去除`);
@@ -184,7 +185,7 @@ export async function Response($request, $response, KV) {
 														if (url.searchParams.get("device") !== "phone") {
 															return undefined; //pad直接去除
 														} else {
-															await fixPosition().then(result => (item = result)); //小广告补位
+															item = await fixPosition(index); //小广告补位
 														}
 													} else if (cardType === "cm_double_v9" && cardGoto === "ad_inline_av") {
 														Console.info("✅ 大视频广告去除");
@@ -193,7 +194,7 @@ export async function Response($request, $response, KV) {
 														switch (Settings?.Feed?.Vertical) {
 															case true:
 																Console.info("✅ 竖屏视频去除");
-																await fixPosition().then(result => (item = result)); //小视频补位
+																item = await fixPosition(index); //小视频补位
 																break;
 															case false:
 															default:
@@ -209,12 +210,39 @@ export async function Response($request, $response, KV) {
 												return item;
 											}),
 										);
+										// 仅为被移除的小卡片请求一次补位，避免并发解析及整页持久化。
+										// Share one refill across removed small cards without concurrent parsing or persisting the feed.
+										if (lowMemory && slots.length) {
+											try {
+												const extra = await fetch({ url: $request.url, headers: $request.headers, timeout: 1, redirection: false });
+												if (extra.ok && typeof extra.body === "string" && extra.body.length <= 262144) {
+													const page = JSON.parse(extra.body);
+													if (page?.code === 0 && Array.isArray(page.data?.items)) {
+														const videoKey = card => String(card?.args?.aid || card?.param || card?.bvid || card?.uri || "");
+														const seen = new Set(body.data.items.map(videoKey));
+														let filled = 0;
+														for (const card of page.data.items) {
+															if (!/^small_cover(?:_v\d+)?$/.test(card?.card_type) || !/^(?:inline_)?av(?:_v\d+)?$/.test(card.card_goto)) continue;
+															if (adBlock.isFeedAd(card) || card.goto === "vertical_av") continue;
+															const key = videoKey(card);
+															if (!key || seen.has(key)) continue;
+															seen.add(key);
+															body.data.items[slots[filled++]] = card;
+															if (filled === slots.length) break;
+														}
+													}
+												}
+											} catch {
+												Console.debug("推荐页补位失败，保留原有推荐");
+											}
+										}
 										body.data.items = body.data.items.filter(fix => fix !== undefined);
 									}
-									async function fixPosition() {
-										// 不在原始推荐页仍驻留内存时下载和解析第二页。
-										// Avoid downloading and parsing another feed while the first one is resident.
-										if (lowMemory) return undefined;
+									async function fixPosition(index) {
+										if (lowMemory) {
+											slots.push(index);
+											return undefined;
+										}
 										let itemsCache = KV ? await KV.getItem("@Biliverse.Index.Caches", []) : Storage.getItem("@Biliverse.Index.Caches", []);
 										if (!Array.isArray(itemsCache)) itemsCache = [];
 										let singleItem;

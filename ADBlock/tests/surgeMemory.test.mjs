@@ -14,15 +14,17 @@ const rules = moduleText.split("\n").filter(line => line.includes("type=http-res
  * Run the response bundle selected by the actual subscription in an isolated context.
  * @param {string} url 请求地址 / Request URL.
  * @param {string|Uint8Array} body 响应内容 / Response body.
+ * @param {string|null} [refill] 补位响应，空值模拟失败 / Refill payload or null for failure.
  * @returns {Promise<object>} Surge 返回值 / Surge result.
  */
-async function run(url, body) {
+async function run(url, body, refill) {
 	const matches = rules.filter(line => new RegExp(line.match(/pattern=([^,]+)/)[1]).test(url));
 	assert.equal(matches.length, 1, url);
 	const file = matches[0].match(/dist\/(memory-\w+\.js)/)[1];
 	const source = await readFile(new URL(file, dir), "utf8");
 	const errors = [];
-	let calls = 0;
+	const calls = [];
+	let writes = 0;
 	const result = await new Promise(resolve => {
 		vm.runInNewContext(source, {
 			URL, TextEncoder, TextDecoder, Uint8Array, ArrayBuffer,
@@ -30,13 +32,22 @@ async function run(url, body) {
 			$environment: { "surge-version": "mock" }, $script: { startTime: 0 }, $argument: {},
 			$request: { url, headers: { "User-Agent": "bili-blue/1" } },
 			$response: { headers: { "Content-Type": typeof body === "string" ? "application/json" : "application/grpc" }, body },
-			$persistentStore: { read: () => null, write: () => { calls++; return true; } },
-			$httpClient: { get(options, callback) { calls++; callback("unexpected fetch"); } },
+			$persistentStore: { read: () => null, write: () => { writes++; return true; } },
+			$httpClient: { get(options, callback) {
+				calls.push(options);
+				if (refill == null) callback("offline");
+				else callback(null, { status: 200, headers: {} }, refill);
+			} },
 			$done: resolve,
 		}, { filename: file });
 	});
 	assert.deepEqual(errors, []);
-	assert.equal(calls, 0);
+	assert.equal(writes, 0);
+	assert.equal(calls.length, refill === undefined ? 0 : 1);
+	if (calls.length) {
+		assert.equal(calls[0].url, url);
+		assert.equal(calls[0].timeout, 1);
+	}
 	return result;
 }
 
@@ -49,12 +60,27 @@ test("memory subscription keeps production URL patterns and isolates resources",
 	assert.equal(new Set(moduleText.match(/memory-\w+\.js/g)).size, 7);
 });
 
-test("feed does not download another page and live cards retain their order", async () => {
+test("one refill supplies eligible slots in order without duplicate videos or extra storage", async () => {
+	const url = "https://app.bilibili.com/x/v2/feed/index?device=phone";
 	const ad = { card_type: "cm_v2", card_goto: "ad_web_s" };
-	const video = { card_type: "small_cover_v9", card_goto: "av" };
-	const large = { card_type: "large_cover_v9", card_goto: "inline_av_v2" };
-	const feed = await run("https://app.bilibili.com/x/v2/feed/index?device=phone", JSON.stringify({ code: 0, data: { items: [ad, video, ad, large, ad] } }));
-	assert.deepEqual(JSON.parse(feed.body).data.items, [video]);
+	const video = param => ({ card_type: "small_cover_v9", card_goto: "av", param });
+	const large = { card_type: "large_cover_v9", card_goto: "inline_av_v2", param: "88" };
+	const page = items => JSON.stringify({ code: 0, data: { items, cursor: 42 } });
+	const input = page([ad, video("1"), ad, large, ad]);
+	const refill = page([ad, large, video("1"), { ...video("7"), goto: "vertical_av" }, { ...video("8"), is_ad: true }, video("2"), video("2"), video("3"), video("4"), video("5")]);
+	const result = await run(url, input, refill);
+	assert.deepEqual(JSON.parse(result.body).data, { items: ["2", "1", "3", "4"].map(video), cursor: 42 });
+	const partial = await run(url, input, page([video("2")]));
+	assert.deepEqual(JSON.parse(partial.body).data.items, [video("2"), video("1")]);
+	for (const failed of [null, "invalid", page([video("2")]) + " ".repeat(262144)]) {
+		const response = await run(url, input, failed);
+		assert.deepEqual(JSON.parse(response.body).data.items, [video("1")]);
+	}
+	const clean = await run(url, page([large, video("1")]));
+	assert.deepEqual(JSON.parse(clean.body).data.items, [video("1")]);
+});
+
+test("live cards retain their order without a refill", async () => {
 	const keep = [{ card_data: { my_follow: {} } }, { card_data: { small_card_v1: { roomid: 5 } } }];
 	const live = await run("https://api.live.bilibili.com/xlive/app-interface/v2/index/feed?page=1", JSON.stringify({ code: 0, data: { card_list: [{ card_data: { banner_v2: {} } }, ...keep] } }));
 	assert.deepEqual(JSON.parse(live.body).data.card_list, keep);
