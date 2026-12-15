@@ -19,15 +19,10 @@ export async function Response($request, $response) {
 	// 解构 URL。
 	// Destructure the URL.
 	const url = new URL($request.url);
-	Console.info(`url: ${url.toJSON()}`);
-	// 获取连接参数。
-	// Get connection parameters.
-	const PATHs = url.pathname.split("/").filter(Boolean);
-	Console.info(`PATHs: ${PATHs}`);
 	// 解析格式。
 	// Parse the format.
 	const FORMAT = ($response.headers?.["Content-Type"] ?? $response.headers?.["content-type"])?.split(";")?.[0];
-	Console.info(`FORMAT: ${FORMAT}`);
+	if (url.pathname === "/x/resource/show/tab/bubble" && ["text/json", "application/json"].includes(FORMAT)) return $response;
 	/**
 	 * 当前模块设置。
 	 * Current module settings.
@@ -35,6 +30,7 @@ export async function Response($request, $response) {
 	 */
 	const { Settings, Configs } = setENV("Biliverse", "Enhanced", database);
 	Console.logLevel = Settings.LogLevel;
+	if (Console.logLevel === "DEBUG" || Console.logLevel === "ALL") Console.debug($request.url);
 	// 创建空数据。
 	// Create empty data.
 	let body = { code: 0, message: "0", data: {} };
@@ -66,6 +62,10 @@ export async function Response($request, $response) {
 			break;
 		case "text/json":
 		case "application/json":
+			// “我的”页面在自定义关闭时仍需添加设置入口。
+			// Mine still needs its settings entry when customization is off.
+			if (url.pathname === "/x/resource/show/tab/v2" && !Settings.Home?.Switch) return $response;
+			if (["/x/v2/region/index", "/x/v2/channel/region/list"].includes(url.pathname) && !Settings.Region?.Switch) return $response;
 			body = JSON.parse($response.body ?? "{}");
 			// 解析链接。
 			// Parse the URL.

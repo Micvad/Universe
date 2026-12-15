@@ -9,7 +9,7 @@ import { Console } from "@nsnanocat/util";
  * @returns {Object} 修复后的响应头 / Corrected response headers.
  */
 export default function fixHeaders(requestHeaders, responseHeaders) {
-	Console.log("☑️ Fix Headers");
+	Console.debug("☑️ Fix Headers");
 	const ua = String(requestHeaders["User-Agent"] ?? requestHeaders["user-agent"] ?? "");
 	switch (true) {
 		// 粉B：请求头中存在x-bili-moss-engine-type: 1的，响应头必须有grpc-status: 0。否则有没有都不影响
@@ -39,6 +39,6 @@ export default function fixHeaders(requestHeaders, responseHeaders) {
 			break;
 	}
 
-	Console.log("✅ Fix Headers");
+	Console.debug("✅ Fix Headers");
 	return responseHeaders;
 }

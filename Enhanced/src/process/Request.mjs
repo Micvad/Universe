@@ -15,11 +15,7 @@ export async function Request($request) {
 	// 解构 URL。
 	// Destructure the URL.
 	const url = new URL($request.url);
-	Console.info(`url: ${url.toJSON()}`);
-	// 获取连接参数。
-	// Get connection parameters.
-	const PATHs = url.pathname.split("/").filter(Boolean);
-	Console.info(`PATHs: ${PATHs}`);
+	if (!["/bilibili.app.show.v1.Mixture/RegionShortcut", "/x/resource/show/tab/v2"].includes(url.pathname)) return { $request, $response };
 	/**
 	 * 当前模块设置。
 	 * Current module settings.
@@ -27,6 +23,7 @@ export async function Request($request) {
 	 */
 	const { Settings, Configs } = setENV("Biliverse", "Enhanced", database);
 	Console.logLevel = Settings.LogLevel;
+	if (Console.logLevel === "DEBUG" || Console.logLevel === "ALL") Console.debug($request.url);
 	// 方法判断。
 	// Method handling.
 	switch ($request.method) {

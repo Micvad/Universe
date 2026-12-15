@@ -10,7 +10,6 @@ import getStorage from "@nsnanocat/util/getStorage.mjs";
  * @return {Object} { Settings, Caches, Configs }
  */
 export default function setENV(name, platforms, database) {
-	Console.info("☑️ Set Environment Variables");
 	const { Settings, Caches, Configs } = getStorage(name, platforms, database);
 	/***************** Settings *****************/
 	// 单值或空值转换为数组
@@ -29,11 +28,10 @@ export default function setENV(name, platforms, database) {
 	string2array("Mine.iPad.Recommend");
 	string2array("Mine.iPad.More");
 	string2array("Region.Index");
-	Console.info(`typeof Settings: ${typeof Settings}`, `Settings: ${JSON.stringify(Settings, null, 2)}`);
+	if (Console.logLevel === "DEBUG" || Console.logLevel === "ALL") Console.debug(`typeof Settings: ${typeof Settings}`, `Settings: ${JSON.stringify(Settings, null, 2)}`);
 	/***************** Caches *****************/
 	//Console.debug(`typeof Caches: ${typeof Caches}`, `Caches: ${JSON.stringify(Caches, null, 2)}`);
 	/***************** Configs *****************/
-	Console.info("✅ Set Environment Variables");
 	return { Settings, Caches, Configs };
 
 	function string2array(path) {
