@@ -14,16 +14,17 @@ const rules = moduleText.split("\n").filter(line => line.includes("type=http-res
  * Run the response bundle selected by the actual subscription in an isolated context.
  * @param {string} url 请求地址 / Request URL.
  * @param {string|Uint8Array} body 响应内容 / Response body.
- * @param {string|null} [refill] 补位响应，空值模拟失败 / Refill payload or null for failure.
+ * @param {...(string|null)} refills 按顺序提供补位响应，空值模拟失败 / Ordered refill payloads or null for failure.
  * @returns {Promise<object>} Surge 返回值 / Surge result.
  */
-async function run(url, body, refill) {
+async function run(url, body, ...refills) {
 	const matches = rules.filter(line => new RegExp(line.match(/pattern=([^,]+)/)[1]).test(url));
 	assert.equal(matches.length, 1, url);
 	const file = matches[0].match(/dist\/(memory-\w+\.js)/)[1];
 	const source = await readFile(new URL(file, dir), "utf8");
 	const errors = [];
 	const calls = [];
+	let active = 0, peak = 0;
 	let writes = 0;
 	const result = await new Promise(resolve => {
 		vm.runInNewContext(source, {
@@ -34,19 +35,25 @@ async function run(url, body, refill) {
 			$response: { headers: { "Content-Type": typeof body === "string" ? "application/json" : "application/grpc" }, body },
 			$persistentStore: { read: () => null, write: () => { writes++; return true; } },
 			$httpClient: { get(options, callback) {
+				const refill = refills[calls.length];
 				calls.push(options);
-				if (refill == null) callback("offline");
-				else callback(null, { status: 200, headers: {} }, refill);
+				peak = Math.max(peak, ++active);
+				queueMicrotask(() => {
+					active--;
+					if (refill == null) callback("offline");
+					else callback(null, { status: 200, headers: {} }, refill);
+				});
 			} },
 			$done: resolve,
 		}, { filename: file });
 	});
 	assert.deepEqual(errors, []);
 	assert.equal(writes, 0);
-	assert.equal(calls.length, refill === undefined ? 0 : 1);
-	if (calls.length) {
-		assert.equal(calls[0].url, url);
-		assert.equal(calls[0].timeout, 1);
+	assert.equal(calls.length, refills.length);
+	assert.ok(peak <= 1);
+	for (const call of calls) {
+		assert.equal(call.url, url);
+		assert.equal(call.timeout, 1);
 	}
 	return result;
 }
@@ -60,7 +67,7 @@ test("memory subscription keeps production URL patterns and isolates resources",
 	assert.equal(new Set(moduleText.match(/memory-\w+\.js/g)).size, 7);
 });
 
-test("one refill supplies eligible slots in order without duplicate videos or extra storage", async () => {
+test("up to two serial refills share eligible slots and deduplicate both pages", async () => {
 	const url = "https://app.bilibili.com/x/v2/feed/index?device=phone";
 	const ad = { card_type: "cm_v2", card_goto: "ad_web_s" };
 	const video = param => ({ card_type: "small_cover_v9", card_goto: "av", param });
@@ -70,7 +77,11 @@ test("one refill supplies eligible slots in order without duplicate videos or ex
 	const refill = page([ad, large, video("1"), { ...video("7"), goto: "vertical_av" }, { ...video("8"), is_ad: true }, video("2"), video("2"), video("3"), video("4"), video("5")]);
 	const result = await run(url, input, refill);
 	assert.deepEqual(JSON.parse(result.body).data, { items: ["2", "1", "3", "4"].map(video), cursor: 42 });
-	const partial = await run(url, input, page([video("2")]));
+	const second = await run(url, input, page([video("2")]), page([video("2"), video("1"), video("3"), video("4")]));
+	assert.deepEqual(JSON.parse(second.body).data.items, ["2", "1", "3", "4"].map(video));
+	const duplicate = await run(url, input, page([ad, video("1")]), page([video("5")]));
+	assert.deepEqual(JSON.parse(duplicate.body).data.items, [video("5"), video("1")]);
+	const partial = await run(url, input, page([video("2")]), null);
 	assert.deepEqual(JSON.parse(partial.body).data.items, [video("2"), video("1")]);
 	for (const failed of [null, "invalid", page([video("2")]) + " ".repeat(262144)]) {
 		const response = await run(url, input, failed);

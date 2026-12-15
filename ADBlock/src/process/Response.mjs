@@ -210,30 +210,32 @@ export async function Response($request, $response, KV) {
 												return item;
 											}),
 										);
-										// 仅为被移除的小卡片请求一次补位，避免并发解析及整页持久化。
-										// Share one refill across removed small cards without concurrent parsing or persisting the feed.
+										// 每页最多串行补位两次，两轮共享去重集合，不保留整页缓存。
+										// Refill sequentially at most twice per page, sharing video keys without caching entire feeds.
 										if (lowMemory && slots.length) {
-											try {
-												const extra = await fetch({ url: $request.url, headers: $request.headers, timeout: 1, redirection: false });
-												if (extra.ok && typeof extra.body === "string" && extra.body.length <= 262144) {
+											const videoKey = card => String(card?.args?.aid || card?.param || card?.bvid || card?.uri || "");
+											const seen = new Set(body.data.items.map(videoKey));
+											let filled = 0;
+											for (let attempt = 1; attempt <= 2 && filled < slots.length; attempt++) {
+												try {
+													const extra = await fetch({ url: $request.url, headers: $request.headers, timeout: 1, redirection: false });
+													if (!extra.ok || typeof extra.body !== "string" || extra.body.length > 262144) break;
 													const page = JSON.parse(extra.body);
-													if (page?.code === 0 && Array.isArray(page.data?.items)) {
-														const videoKey = card => String(card?.args?.aid || card?.param || card?.bvid || card?.uri || "");
-														const seen = new Set(body.data.items.map(videoKey));
-														let filled = 0;
-														for (const card of page.data.items) {
-															if (!/^small_cover(?:_v\d+)?$/.test(card?.card_type) || !/^(?:inline_)?av(?:_v\d+)?$/.test(card.card_goto)) continue;
-															if (adBlock.isFeedAd(card) || card.goto === "vertical_av") continue;
-															const key = videoKey(card);
-															if (!key || seen.has(key)) continue;
-															seen.add(key);
-															body.data.items[slots[filled++]] = card;
-															if (filled === slots.length) break;
-														}
+													if (page?.code !== 0 || !Array.isArray(page.data?.items)) break;
+													for (const card of page.data.items) {
+														if (!/^small_cover(?:_v\d+)?$/.test(card?.card_type) || !/^(?:inline_)?av(?:_v\d+)?$/.test(card.card_goto)) continue;
+														if (adBlock.isFeedAd(card) || card.goto === "vertical_av") continue;
+														const key = videoKey(card);
+														if (!key || seen.has(key)) continue;
+														seen.add(key);
+														body.data.items[slots[filled++]] = card;
+														if (filled === slots.length) break;
 													}
+													Console.debug("推荐页补位", { attempt, filled, slots: slots.length });
+												} catch {
+													Console.debug("推荐页补位失败，保留已有推荐");
+													break;
 												}
-											} catch {
-												Console.debug("推荐页补位失败，保留原有推荐");
 											}
 										}
 										body.data.items = body.data.items.filter(fix => fix !== undefined);
