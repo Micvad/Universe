@@ -7,6 +7,7 @@ import Region from "../class/Region.mjs";
 import Tab from "../class/Tab.mjs";
 import database from "../function/database.mjs";
 import fixHeaders from "../function/fixHeaders.mjs";
+import isLiveBanner from "../function/isLiveBanner.mjs";
 import setENV from "../function/setENV.mjs";
 /**
  * 处理拦截响应。
@@ -74,12 +75,7 @@ export async function Response($request, $response) {
 					if (url.pathname !== "/xlive/app-interface/v2/index/feed" || !Settings.Live?.HideBanner || (body?.code ?? 0) !== 0) return $response;
 					const cards = body?.data?.card_list;
 					if (!Array.isArray(cards)) return $response;
-					const banner = /^(?:(?:top|big)[._-]?)?banner(?:[._-]?v\d+)?$/i;
-					const filtered = cards.filter(card => {
-						const data = card?.card_data;
-						if (banner.test(card?.card_type)) return false;
-						return !Object.keys(data ?? {}).some(key => banner.test(key) && data[key] != null);
-					});
+					const filtered = cards.filter(card => !isLiveBanner(card));
 					Console.info("Live.HideBanner", cards.length - filtered.length);
 					if (filtered.length === cards.length) return $response;
 					body.data.card_list = filtered;

@@ -1,5 +1,6 @@
 import gRPC from "@nsnanocat/grpc";
-import { Console, fetch, Storage } from "@nsnanocat/util";
+import { $app, Console, fetch, Storage } from "@nsnanocat/util";
+import isLiveBanner from "../../../Enhanced/src/function/isLiveBanner.mjs";
 import ADBlock from "../class/ADBlock.mjs";
 import { getAirborneDanmaku, takeAirborneRequest } from "../function/airborne.mjs";
 import database from "../function/database.mjs";
@@ -384,7 +385,14 @@ export async function Response($request, $response, KV) {
 							const removeCallbacks = Settings?.Xlive?.RemoveTrackingCallbacks || Settings?.Privacy?.Strict;
 							const removePreloadTracking = Settings?.Xlive?.RemovePreloadTracking;
 							if (Array.isArray(body?.data?.card_list)) {
+								// Surge 只执行首个匹配的响应脚本，ADBlock 先命中时也要读取 Enhanced 的横幅设置。
+								// Surge runs only the first matching response script, so honor Enhanced's banner setting here too.
+								const hideBanner = $app === "Surge" && (body.code ?? 0) === 0 && ![false, "false", 0, "0"].includes(Storage.getItem("@Biliverse.Enhanced.Settings")?.Live?.HideBanner);
 								body.data.card_list = body.data.card_list.filter(item => {
+									if (hideBanner && isLiveBanner(item)) {
+										Console.info("ADBlock: Live.HideBanner");
+										return false;
+									}
 									const cardData = item?.card_data;
 									const liveCard = cardData?.small_card_v1;
 									if (Settings?.Xlive?.AD && adBlock.isLiveCardAd(liveCard)) {
