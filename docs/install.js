@@ -12,6 +12,9 @@ const projects = [
   ["ADBlock", "广告与横幅过滤", '<path d="M12 2 4 5v6c0 5 4 9 8 11 4-2 8-6 8-11V5Z"/><path d="m9 12 2 2 4-4"/>'],
   ["Redirect", "视频 CDN 重定向", '<path d="M4 19v-5a8 8 0 0 1 8-8h8m-5-4 5 4-5 5M4 14h6l5 5h5m-3-3 3 3-3 3"/>']
 ];
+const branch = document.documentElement.dataset.branch;
+if (branch !== "main" && branch !== "dev") throw new Error("Invalid release channel");
+const testing = branch === "dev";
 const query = new URLSearchParams(location.search);
 const choices = document.getElementById("clients");
 const list = document.getElementById("list");
@@ -39,7 +42,7 @@ async function copyAddress(source, name, id) {
 
 function render(key, target) {
   const [name, ext, scheme] = clients.get(key);
-  document.title = name + " | MyUniverse 测试版";
+  document.title = name + " | MyUniverse " + (testing ? "测试版" : "正式版");
   document.getElementById("title").textContent = "安装到 " + name;
   for (const button of choices.children) button.setAttribute("aria-pressed", String(button.value === key));
   list.replaceChildren();
@@ -62,8 +65,8 @@ function render(key, target) {
       continue;
     }
     const stem = id === "Enhanced" ? "Biliverse" : "BiliBili";
-    const source = "https://raw.githubusercontent.com/Micvad/Universe/dev/" + id + "/dist/" + stem + "." + id + "." + ext;
-    const payload = key === "qx" ? JSON.stringify({rewrite_remote: [source + ", tag=t-MyUniverse-" + id + ", enabled=true"]}) : source;
+    const source = "https://raw.githubusercontent.com/Micvad/Universe/" + branch + "/" + id + "/dist/" + stem + "." + id + "." + ext;
+    const payload = key === "qx" ? JSON.stringify({rewrite_remote: [source + ", tag=" + (testing ? "t-" : "") + "MyUniverse-" + id + ", enabled=true"]}) : source;
     link.href = scheme + encodeURIComponent(payload);
     link.setAttribute("aria-label", "在 " + name + " 中安装 " + id);
     const copy = document.createElement("button");

@@ -2,70 +2,15 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#f4f6fc">
-<title>MyUniverse · 安装测试版</title>
-<style>
-*{box-sizing:border-box}
-:root{color-scheme:light;--bg:#f4f6fc;--ink:#182440;--muted:#576682;--line:#e1e6f2;--paper:#fff;--track:#e5eaf5;--blue:#344bbd;--blue-bg:#eaf0ff;--pink:#a12e60;--pink-bg:#ffebf3;--teal:#076b62;--teal-bg:#def6ef}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-main{width:min(540px,100% - 32px);margin:auto;padding:clamp(18px,5vw,42px) 0 max(28px,env(safe-area-inset-bottom))}
-header,.brand,.row,.module,.symbol,footer{display:flex;align-items:center}
-header,footer{justify-content:space-between}
-.brand{gap:7px;font-size:20px;letter-spacing:-.65px;font-weight:760}
-.badge{font-size:12px;font-weight:600;background:var(--blue-bg);color:var(--blue);padding:4px 10px;border-radius:20px}
-h1,h2{font-size:17px;letter-spacing:-.35px;margin:26px 0 10px}
-button,a{touch-action:manipulation;cursor:pointer;color:inherit}
-button{font:inherit;border:0;background:none;padding:0}
-#clients{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-#clients button{font-size:clamp(13px,3.6vw,15px);font-weight:600;min-height:46px;border-radius:13px;background:var(--paper);border:1px solid var(--line);letter-spacing:-.35px}
-#clients button[aria-pressed=true]{color:white;background:#4055cf;border-color:#4055cf;box-shadow:0 3px 9px #4055cf30}
-#list{display:grid;gap:10px}
-.row{border-radius:17px;background:var(--paper);box-shadow:0 3px 10px #18244005;border:1px solid var(--line);padding-right:6px}
-.row.selected{border-color:#7389f5}
-.module{gap:12px;flex:1;min-width:0;padding:16px 10px 16px 15px;text-decoration:none}
-.symbol{flex:none;width:44px;height:44px;justify-content:center;border-radius:14px}
-.Enhanced{color:var(--blue);background:var(--blue-bg)}
-.ADBlock{color:var(--pink);background:var(--pink-bg)}
-.Redirect{color:var(--teal);background:var(--teal-bg)}
-svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.brand svg{width:32px;height:32px;stroke:none}
-strong{display:block;letter-spacing:-.2px;font-size:17px}
-small,p,footer{font-size:13px;color:var(--muted)}
-small{display:block;margin-top:2px}
-.action{margin-left:auto;color:var(--blue);font-weight:650;font-size:14px;white-space:nowrap}
-.row button{color:var(--muted);width:44px;min-height:44px;display:grid;place-items:center;border-radius:10px}
-.row button svg{width:18px;height:18px}
-.unavailable{opacity:.65}.unavailable .action{color:var(--muted);font-weight:400;font-size:12px}
-p{margin:14px 2px;line-height:1.7}
-footer{border-top:1px solid var(--line);padding-top:14px;margin-top:18px;gap:8px}
-footer a{color:var(--blue);white-space:nowrap;text-underline-offset:3px}
-:focus-visible{outline:3px solid #829eff;outline-offset:2px}
-@media(hover:hover){a.module:hover .action{text-decoration:underline}.row button:hover,#clients button:hover{background:var(--blue-bg);color:var(--blue)}}
-#notice{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);border-radius:14px;background:var(--ink);color:var(--paper);padding:12px 18px;width:max-content;max-width:90%;pointer-events:none}
-#notice:empty{display:none}
-#manual{margin:12px 0}input{margin-top:5px;border:1px solid var(--line);border-radius:10px;width:100%;padding:10px;font-size:16px}
-@media(max-width:370px){main{width:calc(100% - 20px)}.module{gap:8px;padding:13px 4px 13px 10px}.symbol{width:36px;height:36px}#clients{gap:5px}#clients button{font-size:12px}small{font-size:12px}}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#101624;--paper:#1a2336;--line:#303a50;--track:#29344b;--ink:#f0f4ff;--muted:#afbdd6;--blue:#b2c5ff;--blue-bg:#273961;--pink:#ffb2d1;--pink-bg:#4c2a42;--teal:#94ead7;--teal-bg:#193e3e}}
-</style>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MyUniverse · 安装模块</title>
 </head>
 <body>
-<main>
-<header>
-<div class="brand"><svg width="32" height="32" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="13" fill="#6375ed"/><ellipse cx="20" cy="20" rx="20" ry="6.7" fill="none" stroke="#ff828e" stroke-width="3" transform="rotate(-32 20 20)"/><circle cx="32" cy="5" r="3" fill="#ff828e"/></svg>MyUniverse</div>
-<span class="badge">测试版 · dev</span>
-</header>
-<h1>选择客户端</h1>
-<div id="clients" role="group" aria-label="选择客户端"></div>
-<h2 id="title" aria-live="polite">安装模块</h2>
-<noscript>请启用 JavaScript，或返回 GitHub 复制订阅直链。</noscript>
-<div id="list"></div>
-<p>点模块即可安装，右侧图标可复制订阅地址。如果应用没有打开，请用 Safari 重试。</p>
-<div id="manual" hidden>请长按复制订阅地址<input aria-label="订阅地址" readonly></div>
-<footer>请先停用同一模块的正式版。<a href="https://github.com/Micvad/Universe/tree/dev">GitHub 仓库 ↗</a></footer>
-<div id="notice" role="status"></div>
-</main>
-<script src="install.js?v=3"></script>
+<a href="./main/">正式版</a> · <a href="./dev/">测试版</a>
+<script>
+const params = new URLSearchParams(location.search);
+const legacy = params.has("app") || params.get("v") === "5fb0f8a3";
+location.replace((legacy ? "./dev/" : "./main/") + location.search);
+</script>
 </body>
 </html>

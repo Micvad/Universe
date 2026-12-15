@@ -1,17 +1,17 @@
 # MyUniverse · 测试版
 
-**[打开安装页](https://micvad.github.io/Universe/)**　·　[切换到正式版](https://github.com/Micvad/Universe/tree/main)
+**[打开安装页](https://micvad.github.io/Universe/dev/)**　·　[切换到正式版](https://github.com/Micvad/Universe/tree/main)
 
 在手机上找到你的客户端，点击对应的模块名。浏览器会尝试打开应用，请核对地址后确认导入。未弹出提示时，请用 Safari 打开安装页，点模块重试，或用模块右侧的复制按钮手动导入。
 
 | 客户端 | 界面与导航 | 广告与横幅过滤 | 视频 CDN 重定向 |
 |---|---|---|---|
-| Surge | [Enhanced](https://micvad.github.io/Universe/?app=surge&module=Enhanced&open=1) | [ADBlock](https://micvad.github.io/Universe/?app=surge&module=ADBlock&open=1) | [Redirect](https://micvad.github.io/Universe/?app=surge&module=Redirect&open=1) |
-| Loon | [Enhanced](https://micvad.github.io/Universe/?app=loon&module=Enhanced&open=1) | [ADBlock](https://micvad.github.io/Universe/?app=loon&module=ADBlock&open=1) | [Redirect](https://micvad.github.io/Universe/?app=loon&module=Redirect&open=1) |
-| Egern | [Enhanced](https://micvad.github.io/Universe/?app=egern&module=Enhanced&open=1) | [ADBlock](https://micvad.github.io/Universe/?app=egern&module=ADBlock&open=1) | [Redirect](https://micvad.github.io/Universe/?app=egern&module=Redirect&open=1) |
-| Stash | [Enhanced](https://micvad.github.io/Universe/?app=stash&module=Enhanced&open=1) | [ADBlock](https://micvad.github.io/Universe/?app=stash&module=ADBlock&open=1) | [Redirect](https://micvad.github.io/Universe/?app=stash&module=Redirect&open=1) |
-| Shadowrocket | [Enhanced](https://micvad.github.io/Universe/?app=shadowrocket&module=Enhanced&open=1) | [ADBlock](https://micvad.github.io/Universe/?app=shadowrocket&module=ADBlock&open=1) | — |
-| Quantumult X | [Enhanced](https://micvad.github.io/Universe/?app=qx&module=Enhanced&open=1) | [ADBlock](https://micvad.github.io/Universe/?app=qx&module=ADBlock&open=1) | — |
+| Surge | [Enhanced](https://micvad.github.io/Universe/dev/?app=surge&module=Enhanced&open=1) | [ADBlock](https://micvad.github.io/Universe/dev/?app=surge&module=ADBlock&open=1) | [Redirect](https://micvad.github.io/Universe/dev/?app=surge&module=Redirect&open=1) |
+| Loon | [Enhanced](https://micvad.github.io/Universe/dev/?app=loon&module=Enhanced&open=1) | [ADBlock](https://micvad.github.io/Universe/dev/?app=loon&module=ADBlock&open=1) | [Redirect](https://micvad.github.io/Universe/dev/?app=loon&module=Redirect&open=1) |
+| Egern | [Enhanced](https://micvad.github.io/Universe/dev/?app=egern&module=Enhanced&open=1) | [ADBlock](https://micvad.github.io/Universe/dev/?app=egern&module=ADBlock&open=1) | [Redirect](https://micvad.github.io/Universe/dev/?app=egern&module=Redirect&open=1) |
+| Stash | [Enhanced](https://micvad.github.io/Universe/dev/?app=stash&module=Enhanced&open=1) | [ADBlock](https://micvad.github.io/Universe/dev/?app=stash&module=ADBlock&open=1) | [Redirect](https://micvad.github.io/Universe/dev/?app=stash&module=Redirect&open=1) |
+| Shadowrocket | [Enhanced](https://micvad.github.io/Universe/dev/?app=shadowrocket&module=Enhanced&open=1) | [ADBlock](https://micvad.github.io/Universe/dev/?app=shadowrocket&module=ADBlock&open=1) | — |
+| Quantumult X | [Enhanced](https://micvad.github.io/Universe/dev/?app=qx&module=Enhanced&open=1) | [ADBlock](https://micvad.github.io/Universe/dev/?app=qx&module=ADBlock&open=1) | — |
 
 测试版从 `dev` 更新，名称以 `t:` 开头。安装前请先停用同一模块的正式版。两个版本共用客户端保存的设置。
 
