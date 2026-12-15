@@ -70,21 +70,6 @@ export async function Response($request, $response) {
 			// 解析链接。
 			// Parse the URL.
 			switch (url.hostname) {
-				case "api.live.bilibili.com": {
-					if (url.pathname !== "/xlive/app-interface/v2/index/feed" || !Settings.Live?.HideBanner || (body?.code ?? 0) !== 0) return $response;
-					const cards = body?.data?.card_list;
-					if (!Array.isArray(cards)) return $response;
-					const banner = /^(?:(?:top|big)[._-]?)?banner(?:[._-]?v\d+)?$/i;
-					const filtered = cards.filter(card => {
-						const data = card?.card_data;
-						if (banner.test(card?.card_type)) return false;
-						return !Object.keys(data ?? {}).some(key => banner.test(key) && data[key] != null);
-					});
-					Console.info("Live.HideBanner", cards.length - filtered.length);
-					if (filtered.length === cards.length) return $response;
-					body.data.card_list = filtered;
-					break;
-				}
 				case "www.bilibili.com":
 					break;
 				case "app.bilibili.com":

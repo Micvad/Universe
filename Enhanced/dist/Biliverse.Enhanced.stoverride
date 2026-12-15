@@ -8,7 +8,7 @@ author: |-
 homepage: "https://biliverse.github.io/guide/enhanced"
 icon: "https://raw.githubusercontent.com/Micvad/Universe/main/Enhanced/src/assets/icon_rounded.png"
 category: "MyUniverse"
-date: "2026-12-15 00:27:03"
+date: "2026-12-15 09:39:00"
 version: "0.6.4"
 
 http:
@@ -17,7 +17,6 @@ http:
     - "app.bilibili.com"
     - "app.biliapi.net"
     - "grpc.biliapi.net"
-    - "api.live.bilibili.com"
   url-rewrite:
     - ^https:\/\/app\.bilibili\.com\/settings\/(?:\?[^#]*)?$ https://biliverse.github.io/settings/index.html transparent
     - ^https:\/\/app\.bilibili\.com\/settings\/theme\.css(?:\?[^#]*)?$ https://biliverse.github.io/settings/theme.css transparent
@@ -33,10 +32,6 @@ http:
       name: 📺 Biliverse.Enhanced.Config
       type: request
       require-body: false
-    - match: ^https?:\/\/api\.live\.bilibili\.com\/xlive\/app-interface\/v2\/index\/feed(?:\?|$)
-      name: 📺 Biliverse.Enhanced.response
-      type: response
-      require-body: true
     - match: ^https?:\/\/app\.bili(bili\.com|api\.net)\/x\/resource\/show\/tab\/v2\?
       name: 📺 Biliverse.Enhanced.response
       type: response

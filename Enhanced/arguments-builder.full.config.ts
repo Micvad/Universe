@@ -128,14 +128,6 @@ export const bottom: ArgumentItem = {
 	],
 };
 
-export const liveHideBanner: ArgumentItem = {
-	key: "Live.HideBanner",
-	name: "[直播] 隐藏首页大图横幅",
-	type: "boolean",
-	defaultValue: true,
-	description: "移除直播首页推荐流中的轮播横幅，保留直播间和分区入口。",
-};
-
 export const regionSwitch: ArgumentItem = {
 	key: "Region.Switch",
 	name: "[分区] 启用此标签页自定义功能",
@@ -409,6 +401,6 @@ export const logLevel: ArgumentItem = {
 	],
 };
 
-export const args: ArgumentItem[] = [homeSwitch, homeTab, homeTabDefault, homeTopLeft, homeTop, homeTopMore, bottom, liveHideBanner, regionSwitch, regionIndex, mineSwitch, mineShortcuts, mineCreatorCenter, mineRecommend, mineMore, mineIPadSwitch, mineIPadUpper, mineIPadRecommend, mineIPadMore, storage, logLevel];
+export const args: ArgumentItem[] = [homeSwitch, homeTab, homeTabDefault, homeTopLeft, homeTop, homeTopMore, bottom, regionSwitch, regionIndex, mineSwitch, mineShortcuts, mineCreatorCenter, mineRecommend, mineMore, mineIPadSwitch, mineIPadUpper, mineIPadRecommend, mineIPadMore, storage, logLevel];
 
 export default defineConfig({ output, args });

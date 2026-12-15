@@ -12,6 +12,10 @@
 
 [main 正式版](https://github.com/Micvad/Universe/tree/main) 用于日常订阅。[dev 测试版](https://github.com/Micvad/Universe/tree/dev) 用于三个项目的所有新功能测试，配置名称以 `t:` 开头。切换时请停用同一项目的另一版，避免重复处理请求。两个版本共用客户端保存的设置。
 
+## 直播首页过滤
+
+请同时更新 Enhanced 和 ADBlock。直播首页由 ADBlock 统一处理，只有 Enhanced 时不会隐藏直播横幅。在 ADBlock 的「直播」设置中，可分别控制「隐藏首页大图横幅」和「去除广告」。横幅开关 `Xlive.HideBanner` 默认开启，不再读取 Enhanced 的旧值。
+
 ## 本地构建
 
 请用 Git 克隆仓库，切换到目标分支后再构建。构建脚本根据当前分支生成配置链接，未检测到 Git 仓库时默认使用正式版。使用 Node.js 24，在 Windows 运行 `build-all.cmd`，或进入各项目依次运行 `npm ci`、`npm test`、`npm run build`。Egern 转换需要 Chrome 和网络。每个项目的 `postbuild` 会将正式配置中的脚本、JSON、图标和空响应文件链接改为本仓库路径。提交并推送 dist 后客户端才会取得新文件。

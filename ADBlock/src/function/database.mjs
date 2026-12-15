@@ -20,6 +20,7 @@ export default {
 				AD: true,
 			},
 			Xlive: {
+				HideBanner: true,
 				AD: true,
 				RemoveTrackingCallbacks: false,
 				RemovePreloadTracking: false,

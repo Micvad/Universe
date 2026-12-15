@@ -4,6 +4,7 @@ import ADBlock from "../class/ADBlock.mjs";
 import { getAirborneDanmaku, takeAirborneRequest } from "../function/airborne.mjs";
 import database from "../function/database.mjs";
 import fixHeaders from "../function/fixHeaders.mjs";
+import isLiveBanner from "../function/isLiveBanner.mjs";
 import setENV from "../function/setENV.mjs";
 import { DynAllPersonalReply, DynAllReply, DynVideoPersonalReply, DynVideoReply } from "@biliverse/protobuf/bilibili/app/dynamic/v2/dynamic.js";
 import { ModeStatusReply } from "@biliverse/protobuf/bilibili/app/interface/teenagers.js";
@@ -384,7 +385,12 @@ export async function Response($request, $response, KV) {
 							const removeCallbacks = Settings?.Xlive?.RemoveTrackingCallbacks || Settings?.Privacy?.Strict;
 							const removePreloadTracking = Settings?.Xlive?.RemovePreloadTracking;
 							if (Array.isArray(body?.data?.card_list)) {
+								const hideBanner = Settings?.Xlive?.HideBanner && (body.code ?? 0) === 0;
 								body.data.card_list = body.data.card_list.filter(item => {
+									if (hideBanner && isLiveBanner(item)) {
+										Console.info("ADBlock: Xlive.HideBanner");
+										return false;
+									}
 									const cardData = item?.card_data;
 									const liveCard = cardData?.small_card_v1;
 									if (Settings?.Xlive?.AD && adBlock.isLiveCardAd(liveCard)) {
