@@ -140,6 +140,13 @@ export const xlive: ArgumentItem[] = [
 		description: "是否启用此处修改",
 	},
 	{
+		key: "Xlive.HideBanner",
+		name: "[直播] 隐藏首页大图横幅",
+		defaultValue: true,
+		type: "boolean",
+		description: "移除直播首页推荐流中的轮播横幅，保留关注列表和分区入口。",
+	},
+	{
 		key: "Xlive.RemoveTrackingCallbacks",
 		name: "[直播] 移除推荐回调",
 		defaultValue: false,

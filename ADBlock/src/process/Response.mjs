@@ -1,10 +1,10 @@
 import gRPC from "@nsnanocat/grpc";
-import { $app, Console, fetch, Storage } from "@nsnanocat/util";
-import isLiveBanner from "../../../Enhanced/src/function/isLiveBanner.mjs";
+import { Console, fetch, Storage } from "@nsnanocat/util";
 import ADBlock from "../class/ADBlock.mjs";
 import { getAirborneDanmaku, takeAirborneRequest } from "../function/airborne.mjs";
 import database from "../function/database.mjs";
 import fixHeaders from "../function/fixHeaders.mjs";
+import isLiveBanner from "../function/isLiveBanner.mjs";
 import setENV from "../function/setENV.mjs";
 import { DynAllPersonalReply, DynAllReply, DynVideoPersonalReply, DynVideoReply } from "@biliverse/protobuf/bilibili/app/dynamic/v2/dynamic.js";
 import { ModeStatusReply } from "@biliverse/protobuf/bilibili/app/interface/teenagers.js";
@@ -385,12 +385,10 @@ export async function Response($request, $response, KV) {
 							const removeCallbacks = Settings?.Xlive?.RemoveTrackingCallbacks || Settings?.Privacy?.Strict;
 							const removePreloadTracking = Settings?.Xlive?.RemovePreloadTracking;
 							if (Array.isArray(body?.data?.card_list)) {
-								// Surge 只执行首个匹配的响应脚本，ADBlock 先命中时也要读取 Enhanced 的横幅设置。
-								// Surge runs only the first matching response script, so honor Enhanced's banner setting here too.
-								const hideBanner = $app === "Surge" && (body.code ?? 0) === 0 && ![false, "false", 0, "0"].includes(Storage.getItem("@Biliverse.Enhanced.Settings")?.Live?.HideBanner);
+								const hideBanner = Settings?.Xlive?.HideBanner && (body.code ?? 0) === 0;
 								body.data.card_list = body.data.card_list.filter(item => {
 									if (hideBanner && isLiveBanner(item)) {
-										Console.info("ADBlock: Live.HideBanner");
+										Console.info("ADBlock: Xlive.HideBanner");
 										return false;
 									}
 									const cardData = item?.card_data;

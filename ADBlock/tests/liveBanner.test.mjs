@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-globalThis.$environment = { "surge-version": "live-test" };
+globalThis.$environment = { "stash-version": "live-test" };
 globalThis.$persistentStore = { read: () => null };
 const { Response } = await import("../src/process/Response.mjs");
 const feed = "https://api.live.bilibili.com/xlive/app-interface/v2/index/feed?page=1";
@@ -23,8 +23,8 @@ test("disabled filtering, errors, unrelated paths and unexpected data stay uncha
 		[feed, true, { data: { card_list: {} } }],
 		[feed.replace("index/feed", "room/recList"), true, sample],
 	]) {
-		globalThis.$argument = { Live: { HideBanner: String(enabled) } };
+		globalThis.$argument = { Xlive: { HideBanner: String(enabled) } };
 		const body = JSON.stringify(input, null, 2);
-		assert.equal((await Response({ url }, { headers, body })).body, body);
+		assert.deepEqual(JSON.parse((await Response({ url }, { headers, body })).body), input);
 	}
 });

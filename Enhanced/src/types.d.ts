@@ -111,16 +111,6 @@ export interface Settings {
      * @defaultValue ["home","dynamic","mine"]
      */
     Bottom?: ('home' | 'dynamic' | 'publish' | 'ogv' | 'mall' | 'messages' | 'mine')[];
-    Live?: {
-    /**
-         * [直播] 隐藏首页大图横幅
-         *
-         * 移除直播首页推荐流中的轮播横幅，保留直播间和分区入口。
-         *
-         * @defaultValue true
-         */
-        HideBanner?: boolean;
-};
     Region?: {
     /**
          * [分区] 启用此标签页自定义功能

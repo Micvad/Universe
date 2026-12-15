@@ -18,11 +18,22 @@ test("Surge ADBlock alone removes live banners and ads without losing follows or
 	assert.deepEqual(JSON.parse(response.body).data, { card_list: [following, room], page: 1 });
 });
 
-test("Surge fallback respects saved Enhanced preferences and leaves errors alone", async () => {
+test("Surge respects saved ADBlock preferences and leaves errors alone", async () => {
 	for (const [enabled, code] of [[false, 0], ["false", 0], [true, -400]]) {
-		globalThis.$persistentStore = { read: key => key === "Biliverse" ? JSON.stringify({ Enhanced: { Settings: { Live: { HideBanner: enabled } } } }) : null };
+		globalThis.$persistentStore = { read: key => key === "Biliverse" ? JSON.stringify({ ADBlock: { Settings: { Xlive: { HideBanner: enabled } } } }) : null };
 		const body = JSON.stringify({ code, data: { card_list: [banner, room] } });
 		const response = await Response({ url }, { headers, body });
 		assert.deepEqual(JSON.parse(response.body).data.card_list, [banner, room]);
+	}
+});
+
+test("live banners and live ads have independent switches", async () => {
+	const ad = { card_data: { small_card_v1: { is_ad: true } } };
+	const body = JSON.stringify({ code: 0, data: { card_list: [banner, ad, room] } });
+	globalThis.$persistentStore = { read: key => key === "Biliverse" ? JSON.stringify({ Enhanced: { Settings: { Live: { HideBanner: false } } } }) : null };
+	for (const [hideBanner, blockAds, expected] of [[true, false, [ad, room]], [false, true, [banner, room]], [false, false, [banner, ad, room]]]) {
+		globalThis.$argument = { Xlive: { HideBanner: hideBanner, AD: blockAds } };
+		const result = await Response({ url }, { headers, body });
+		assert.deepEqual(JSON.parse(result.body).data.card_list, expected);
 	}
 });

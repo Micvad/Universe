@@ -111,6 +111,14 @@ export interface Settings {
          */
         AD?: boolean;
     /**
+         * [直播] 隐藏首页大图横幅
+         *
+         * 移除直播首页推荐流中的轮播横幅，保留关注列表和分区入口。
+         *
+         * @defaultValue true
+         */
+        HideBanner?: boolean;
+    /**
          * [直播] 移除推荐回调
          *
          * 移除直播推荐卡的show_callback与click_callback；可能影响推荐状态和翻页。
