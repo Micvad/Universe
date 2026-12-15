@@ -1,6 +1,24 @@
-# Universe
+# MyUniverse · 测试版
 
-本仓库收录 Biliverse 的三个项目。下表提供本仓库的配置直链。客户端加载 dev 分支上的本地编译产物，更新前请核对改动。
+**[打开安装页](https://micvad.github.io/Universe/)**　·　[切换到正式版](https://github.com/Micvad/Universe/tree/main)
+
+在手机上找到你的客户端，点击对应的模块名。浏览器会尝试打开应用，请核对地址后确认导入。未弹出提示时，请用 Safari 打开安装页，点击安装按钮或复制订阅地址。
+
+| 客户端 | 界面与导航 | 广告与横幅过滤 | 视频 CDN 重定向 |
+|---|---|---|---|
+| Surge | [Enhanced](https://micvad.github.io/Universe/?app=surge&module=Enhanced&open=1) | [ADBlock](https://micvad.github.io/Universe/?app=surge&module=ADBlock&open=1) | [Redirect](https://micvad.github.io/Universe/?app=surge&module=Redirect&open=1) |
+| Loon | [Enhanced](https://micvad.github.io/Universe/?app=loon&module=Enhanced&open=1) | [ADBlock](https://micvad.github.io/Universe/?app=loon&module=ADBlock&open=1) | [Redirect](https://micvad.github.io/Universe/?app=loon&module=Redirect&open=1) |
+| Egern | [Enhanced](https://micvad.github.io/Universe/?app=egern&module=Enhanced&open=1) | [ADBlock](https://micvad.github.io/Universe/?app=egern&module=ADBlock&open=1) | [Redirect](https://micvad.github.io/Universe/?app=egern&module=Redirect&open=1) |
+| Stash | [Enhanced](https://micvad.github.io/Universe/?app=stash&module=Enhanced&open=1) | [ADBlock](https://micvad.github.io/Universe/?app=stash&module=ADBlock&open=1) | [Redirect](https://micvad.github.io/Universe/?app=stash&module=Redirect&open=1) |
+| Shadowrocket | [Enhanced](https://micvad.github.io/Universe/?app=shadowrocket&module=Enhanced&open=1) | [ADBlock](https://micvad.github.io/Universe/?app=shadowrocket&module=ADBlock&open=1) | — |
+| Quantumult X | [Enhanced](https://micvad.github.io/Universe/?app=qx&module=Enhanced&open=1) | [ADBlock](https://micvad.github.io/Universe/?app=qx&module=ADBlock&open=1) | — |
+
+测试版从 `dev` 更新，名称以 `t:` 开头。安装前请先停用同一模块的正式版。两个版本共用客户端保存的设置。
+
+<details>
+<summary>手动导入 · 展开查看原始订阅链接</summary>
+
+长按对应文件名复制链接，粘贴到客户端的模块、插件、覆写或重写订阅中。
 
 | 项目 | Surge | Loon | Egern | Stash | Shadowrocket | Quantumult X |
 |---|---|---|---|---|---|---|
@@ -8,9 +26,7 @@
 | [ADBlock v0.7.5](https://github.com/Biliverse/ADBlock/tree/v0.7.5) | [sgmodule](https://raw.githubusercontent.com/Micvad/Universe/dev/ADBlock/dist/BiliBili.ADBlock.sgmodule) | [plugin](https://raw.githubusercontent.com/Micvad/Universe/dev/ADBlock/dist/BiliBili.ADBlock.plugin) | [yaml](https://raw.githubusercontent.com/Micvad/Universe/dev/ADBlock/dist/BiliBili.ADBlock.yaml) | [stoverride](https://raw.githubusercontent.com/Micvad/Universe/dev/ADBlock/dist/BiliBili.ADBlock.stoverride) | [srmodule](https://raw.githubusercontent.com/Micvad/Universe/dev/ADBlock/dist/BiliBili.ADBlock.srmodule) | [snippet](https://raw.githubusercontent.com/Micvad/Universe/dev/ADBlock/dist/BiliBili.ADBlock.snippet) |
 | [Redirect v0.2.25](https://github.com/Biliverse/Redirect/tree/v0.2.25) | [sgmodule](https://raw.githubusercontent.com/Micvad/Universe/dev/Redirect/dist/BiliBili.Redirect.sgmodule) | [plugin](https://raw.githubusercontent.com/Micvad/Universe/dev/Redirect/dist/BiliBili.Redirect.plugin) | [yaml](https://raw.githubusercontent.com/Micvad/Universe/dev/Redirect/dist/BiliBili.Redirect.yaml) | [stoverride](https://raw.githubusercontent.com/Micvad/Universe/dev/Redirect/dist/BiliBili.Redirect.stoverride) | — | — |
 
-## 正式版与测试版
-
-[main 正式版](https://github.com/Micvad/Universe/tree/main) 用于日常订阅。[dev 测试版](https://github.com/Micvad/Universe/tree/dev) 用于三个项目的所有新功能测试，配置名称以 `t:` 开头。切换时请停用同一项目的另一版，避免重复处理请求。两个版本共用客户端保存的设置。
+</details>
 
 ## 直播首页过滤
 
@@ -22,4 +38,4 @@
 
 ## 来源和改动
 
-上表项目名链接至原版源码。各目录保留上游 LICENSE 和署名。本版调整了依赖下载地址、版本号、Windows 构建与测试兼容性，以及编译后资源链接。设置页面和 PreferencePanes 公共组件仍由上游提供。项目内原始文档可能指向上游版本，安装本版请使用上表。
+手动导入表中的项目名链接至原版源码。各目录保留上游 LICENSE 和署名。本版调整了依赖下载地址、版本号、Windows 构建与测试兼容性，以及编译后资源链接。设置页面和 PreferencePanes 公共组件仍由上游提供。项目内原始文档可能指向上游版本，安装本版请使用本页的安装链接。
